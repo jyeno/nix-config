@@ -40,6 +40,7 @@
       home-manager.enable = true;
       direnv = {
         enable = true;
+        silent = true;
         nix-direnv.enable = true;
       };
       # nix-ld

@@ -56,6 +56,7 @@
               desktop-firefox
               # desktop-chromium
               desktop-qutebrowser
+              desktop-easyeffects
               desktop-ghostty
               emu-switch
             ]
@@ -96,7 +97,7 @@
               lmstudio
               r2modman
               vesktop
-              materialgram
+              # materialgram
               mumble
               ffmpeg
               libopus

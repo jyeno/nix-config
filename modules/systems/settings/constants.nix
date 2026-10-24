@@ -19,7 +19,7 @@
             let
               # grimblast = lib.getExe pkgs.grimblast;
               steam = "/run/current-system/sw/bin/steam"; # cant call by getExe as steam is configured on the nixos modules
-              telegram = lib.getExe pkgs.materialgram;
+              # telegram = lib.getExe pkgs.materialgram;
               firefox = lib.getExe pkgs.firefox;
               wpctl = lib.getExe' pkgs.wireplumber "wpctl";
               defaultApp = type: "${pkgs.lib.getExe pkgs.handlr-regex} launch ${type}";
@@ -51,7 +51,7 @@
               (mkBind modKey [ "ALT" "B" ] "${defaultApp "x-scheme-handler/https"}") # fallback
               (mkBind modKey [ "D" ] "${menu}")
               (mkBind modKey [ "S" ] "${steam}")
-              (mkBind modKey [ "T" ] "${telegram}")
+              # (mkBind modKey [ "T" ] "${telegram}")
               (mkBind modKey [ "E" ] "${defaultApp "text/plain"}")
               # Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
               # Brightness control (only works if the system has lightd)
