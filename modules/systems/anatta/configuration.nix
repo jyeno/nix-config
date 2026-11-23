@@ -26,6 +26,7 @@
         ];
 
       # GPU / framebuffer
+      boot.supportedFilesystems.zfs = lib.mkForce false;
 
       # Bootloader (Pi firmware loads U-Boot, which reads the extlinux config
       # populated by sd-image-aarch64)

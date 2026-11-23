@@ -55,14 +55,14 @@
 
               desktop-firefox
               # desktop-chromium
-              desktop-qutebrowser
+              # desktop-qutebrowser
               desktop-easyeffects
               desktop-ghostty
               emu-switch
             ]
             ++ lib.optionals wlrEnabled [
               desktop-wlr
-              desktop-ashell
+              # desktop-ashell
               desktop-idlelock
             ]
             ++ lib.optionals niriEnabled [
@@ -97,7 +97,7 @@
               lmstudio
               r2modman
               vesktop
-              # materialgram
+              materialgram
               mumble
               ffmpeg
               libopus
@@ -107,6 +107,7 @@
             name = "Jean Lima Andrade";
             email = "jeno.andrade@gmail.com";
           };
+          stylix.targets.wayprompt.enable = false;
         };
     }
   ];
