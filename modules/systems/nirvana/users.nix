@@ -15,14 +15,14 @@
       ];
     in
     {
-      homeConfigurations = lib.mkMerge [
-        (builtins.map (username: self.lib.mkHomeManager "aarch64-linux" "${username}") users)
-      ];
+      homeConfigurations = lib.mkMerge (
+        builtins.map (username: self.lib.mkHomeManager "aarch64-linux" username) users
+      );
       modules = lib.mkMerge (
         (builtins.map (
           username:
           (lib.mkMerge [
-            (self.factory.user "${username}" true)
+            (self.lib.factory.user "${username}" true)
             {
               nixos."${username}" = {
                 users.users."${username}" = {

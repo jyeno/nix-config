@@ -30,14 +30,20 @@
       url = "github:nix-community/impermanence";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    import-tree.url = "github:vic/import-tree";
-    low-latency-layer.url = "github:nmetschke/nixos-low-latency-layer";
+    import-tree.url = "github:denful/import-tree";
+    low-latency-layer = {
+      url = "github:nmetschke/nixos-low-latency-layer";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     niri-spicy = {
       url = "github:losnoco/niri?ref=spicy-main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nvf.url = "github:notashelf/nvf";
+    nvf = {
+      url = "github:notashelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     plasma-manager = {
       url = "github:nix-community/plasma-manager/trunk";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -5,7 +5,7 @@
       hardware = {
         graphics = {
           enable = true;
-          enable32Bit = pkgs.system == "x86_64-linux";
+          enable32Bit = pkgs.stdenv.hostPlatform.isx86_64;
           extraPackages = with pkgs; [
             vulkan-loader
             vulkan-validation-layers

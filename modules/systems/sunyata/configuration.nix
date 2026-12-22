@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ self, ... }:
 {
+  flake.nixosConfigurations = self.lib.mkNixos "x86_64-linux" "sunyata";
+
   flake.modules.nixos.sunyata =
     {
       pkgs,
@@ -9,7 +11,7 @@
     }:
     {
       imports =
-        with inputs.self.modules.nixos;
+        with self.modules.nixos;
         [
           system-desktop
           virtualisation
@@ -20,11 +22,12 @@
           nyx
           lowlatency
 
-          jyeno
+          jyeno-desktop
 
           services-podman
           services-glance
           services-tailscale
+          services-syncthing
           # services-wivrn
 
           desktop-amd
@@ -87,11 +90,8 @@
         binfmt.emulatedSystems = [ "aarch64-linux" ];
       };
 
-      # chaotic.hdr.enable = true;
-
       swapDevices = [ ];
 
-      nixpkgs.hostPlatform = "x86_64-linux";
       hardware.cpu.amd.updateMicrocode = true;
     };
 }

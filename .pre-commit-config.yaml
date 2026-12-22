@@ -1,9 +1,9 @@
 repos:
   - repo: local
     hooks:
-      - id: alejandra
+      - id: nixfmt
         name: "nix formatter"
         entry: nixfmt
         language: system
-        always_run: true
+        files: '\.nix$'
         pass_filenames: true

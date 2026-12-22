@@ -1,9 +1,18 @@
 {
   flake.modules.homeManager.desktop-waybar =
-    { pkgs, ... }:
+    { config, ... }:
+    let
+      wlTarget = config.wayland.systemd.target;
+    in
     {
+      systemd.user.services.waybar.Unit.Requisite = [ wlTarget ];
+
       programs.waybar = {
         enable = true;
+        systemd = {
+          enable = true;
+          targets = [ wlTarget ];
+        };
         settings.mainBar = {
           position = "bottom";
           layer = "top";

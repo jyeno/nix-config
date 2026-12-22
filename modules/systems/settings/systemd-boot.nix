@@ -1,20 +1,20 @@
 {
   flake.modules.nixos.systemd-boot =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       boot.loader = {
         systemd-boot = {
           enable = true;
+          configurationLimit = 10;
           netbootxyz.enable = true;
-          extraEntries = {
-            "memtest86.conf" = ''
+          extraEntries = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 {
+            "netboot_arm64.conf" = ''
               title netboot_arm64
-              efi /efi/netboot_arm64test.efi
+              efi /efi/netboot_arm64.efi
             '';
           };
-          extraFiles = {
-            # TODO check if needed
-            "efi/netboot_arm64test.efi" = ./netboot_arm64.efi;
+          extraFiles = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 {
+            "efi/netboot_arm64.efi" = ./netboot_arm64.efi;
           };
         };
         efi.canTouchEfiVariables = true;

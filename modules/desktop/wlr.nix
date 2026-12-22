@@ -1,14 +1,31 @@
+{ self, ... }:
 {
   flake.modules.nixos.desktop-wlr = {
+    home-manager.sharedModules = [
+      self.modules.homeManager.desktop-wlr
+      self.modules.homeManager.desktop-ashell
+      self.modules.homeManager.desktop-idlelock
+    ];
+
     services.seatd.enable = true;
   };
 
   flake.modules.homeManager.desktop-wlr =
     {
+      config,
       pkgs,
       lib,
       ...
     }:
+    let
+      wlTarget = config.wayland.systemd.target;
+      mkWlServiceUnit = {
+        Unit = {
+          Requisite = [ wlTarget ];
+          ConditionEnvironment = "WAYLAND_DISPLAY";
+        };
+      };
+    in
     {
       home.packages = with pkgs; [
         wl-clipboard
@@ -19,31 +36,42 @@
 
       systemd.user.targets.wl-session = {
         Unit = {
-          Description = "Generic wayland compositor session";
+          Description = "Standalone Wayland compositor session";
           Documentation = [ "man:systemd.special(7)" ];
           BindsTo = [ "graphical-session.target" ];
           Wants = [
             "graphical-session-pre.target"
           ];
+          After = [
+            "graphical-session-pre.target"
+            "graphical-session.target"
+          ];
+          Conflicts = [
+            "plasma-workspace.target"
+            "plasma-workspace-wayland.target"
+            "niri-shutdown.target"
+            "wayland-session-shutdown.target"
+          ];
         };
       };
 
-      # TODO setup portal
-      # xdg.portal = {
-      #   enable = true;
-      #   wlr.enable = true;
-      #   xdgOpenUsePortal = true;
-      #   config = {
-      #     common.default = ["gtk"];
-      #     hyprland.default = [
-      #       "gtk"
-      #       "hyprland"
-      #     ];
-      #   };
-      #   extraPortals = [
-      #     pkgs.xdg-desktop-portal-gtk
-      #   ];
-      # };
+      systemd.user.services = {
+        cliphist = lib.recursiveUpdate mkWlServiceUnit {
+          Service.RestartSec = 2;
+        };
+        cliphist-images = lib.recursiveUpdate mkWlServiceUnit {
+          Service.RestartSec = 2;
+        };
+        wlsunset = lib.recursiveUpdate mkWlServiceUnit {
+          Service = {
+            Restart = "on-failure";
+            RestartSec = 5;
+          };
+        };
+        swaync = mkWlServiceUnit;
+        wpaperd = mkWlServiceUnit;
+      };
+
       home.sessionVariables = lib.mkDefault {
         NIXOS_OZONE_WL = "1";
         __GL_GSYNC_ALLOWED = "1";
@@ -52,32 +80,24 @@
         DISABLE_QT5_COMPAT = "0";
         ANKI_WAYLAND = "1";
         DIRENV_LOG_FORMAT = "";
-        WLR_DRM_NO_ATOMIC = "1";
         QT_AUTO_SCREEN_SCALE_FACTOR = "1";
         QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
-        # QT_QPA_PLATFORMTHEME = "qt5ct";
-        # QT_STYLE_OVERRIDE = "kvantum";
         MOZ_ENABLE_WAYLAND = "1";
         MOZ_DBUS_REMOTE = "1";
         BEMENU_BACKEND = "wayland";
         ECORE_EVAS_ENGINE = "wayland_egl";
         ELM_ENGINE = "wayland_egl";
-        WLR_BACKEND = "vulkan";
-        WLR_RENDERER = "vulkan";
-        WLR_NO_HARDWARE_CURSORS = "1";
         XDG_SESSION_TYPE = "wayland";
-        # SDL_VIDEODRIVER = "wayland";
         CLUTTER_BACKEND = "wayland";
         WAYLAND = "1";
-        QT_QPA_PLATFORM = "wayland:xcb";
+        QT_QPA_PLATFORM = "wayland;xcb";
         GDK_BACKEND = "wayland";
-        GDX_BACKEND = "wayland";
       };
       services = {
         cliphist.enable = lib.mkDefault true;
         wlsunset = {
           enable = true;
-          systemdTarget = "wl-session.target";
+          systemdTarget = wlTarget;
           sunrise = "7:30";
           sunset = "19:30";
           gamma = 0.8;
@@ -129,22 +149,9 @@
             };
           };
         };
-        # swww.enable = true; # TODO stylix and awww
         wpaperd.enable = true;
-        hyprpaper.enable = false;
+        hyprpaper.enable = lib.mkForce false;
       };
-      # systemd.user.services.awww = {
-      #   # TODO change binary to awww
-      #   Unit = {
-      #     Description = "Awww wallpaper daemon";
-      #     After = [ "wl-session.target" ];
-      #   };
-      #   Service = {
-      #     ExecStart = "${pkgs.swww}/bin/swww-daemon";
-      #     Restart = "always";
-      #   };
-      #   Install.WantedBy = [ "wl-session.target" ];
-      # };
 
       programs = {
         imv.enable = lib.mkDefault true;

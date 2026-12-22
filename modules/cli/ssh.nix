@@ -1,7 +1,8 @@
+{ self, ... }:
 {
   flake.modules.homeManager.cli-ssh =
     {
-      pkgs,
+      lib,
       config,
       ...
     }:
@@ -11,10 +12,16 @@
       rsaPubkey = "";
     in
     {
-      home.file.".ssh/id_ed25519.pub" = pkgs.lib.mkIf (ed25519Pubkey != "") {
+      imports = [
+        (self.lib.mkHomePersistence {
+          files = [ ".ssh/known_hosts" ];
+        })
+      ];
+
+      home.file.".ssh/id_ed25519.pub" = lib.mkIf (ed25519Pubkey != "") {
         text = ed25519Pubkey;
       };
-      home.file.".ssh/id_rsa.pub" = pkgs.lib.mkIf (rsaPubkey != "") {
+      home.file.".ssh/id_rsa.pub" = lib.mkIf (rsaPubkey != "") {
         text = rsaPubkey;
       };
 
@@ -22,22 +29,31 @@
 
       programs.ssh = {
         enable = true;
-        matchBlocks = {
-          # TODO make it an option / get value from some place
+        enableDefaultConfig = false;
+        settings = {
           "*" = {
-            addKeysToAgent = "4h";
-          }; # TODO dont always include them
+            AddKeysToAgent = "4h";
+            ForwardAgent = false;
+            Compression = false;
+            ServerAliveInterval = 0;
+            ServerAliveCountMax = 3;
+            HashKnownHosts = false;
+            UserKnownHostsFile = "~/.ssh/known_hosts";
+            ControlMaster = "no";
+            ControlPath = "~/.ssh/master-%r@%n:%p";
+            ControlPersist = "no";
+          };
           openwrt = {
-            hostname = "192.168.1.1";
-            user = "root";
+            HostName = "192.168.1.1";
+            User = "root";
           };
           alph = {
-            hostname = "192.168.1.248";
-            user = "root";
+            HostName = "192.168.1.248";
+            User = "root";
           };
           nirvana = {
-            hostname = "nirvana.jyeno.cc";
-            user = "${username}";
+            HostName = "nirvana.jyeno.cc";
+            User = username;
           };
         };
       };

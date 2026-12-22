@@ -1,9 +1,22 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
+  # Module to configure neovim on nixos
+  # https://github.com/notashelf/nvf
+  flake-file.inputs.nvf = {
+    url = "github:notashelf/nvf";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  flake.modules.homeManager.nvf = {
+    imports = [
+      inputs.nvf.homeModules.default
+    ];
+  };
+
   flake.modules.homeManager.cli-nvf =
     { pkgs, ... }:
     {
-      imports = [ inputs.self.modules.homeManager.nvf ];
+      imports = [ self.modules.homeManager.nvf ];
       programs.nvf = {
         enable = true;
         settings.vim = {

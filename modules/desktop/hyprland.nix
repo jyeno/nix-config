@@ -1,5 +1,10 @@
+{ self, ... }:
 {
   flake.modules.nixos.desktop-hyprland = {
+    home-manager.sharedModules = [
+      self.modules.homeManager.desktop-hyprland
+    ];
+
     programs.hyprland = {
       enable = true;
       withUWSM = true;
@@ -38,30 +43,22 @@
         swaybg
         grimblast
         hyprpicker
-        hyprland-qtutils
         wl-clipboard
         wayland-utils
       ];
 
       wayland.windowManager.hyprland = {
         enable = true;
-        systemd = {
-          enable = true;
-          extraCommands = [
-            "systemctl --user stop wl-session.target"
-            "systemctl --user start wl-session.target"
-          ];
-        };
+        configType = "hyprlang";
+        # UWSM manages graphical-session.target and env import; HM's systemd integration conflicts with it
+        systemd.enable = false;
         package = null; # evade portal errors when nixos and home module are being used, TODO
         portalPackage = null;
-        plugins = with pkgs.hyprlandPlugins; [
-          #TODO add hyprscrolling
-          hyprexpo
-        ];
-        extraConfig = ''
-          monitor = DP-1, 3440x1440@165, 0x0, 1, bitdepth, 10, cm, hdr, sdrbrightness, 1.2, sdrsaturation, 0.98, vrr, 1
-        '';
         settings = {
+          exec-once = [
+            "systemctl --user start --no-block wl-session.target"
+          ];
+
           input = {
             kb_layout = xkb.layout;
             kb_variant = xkb.variant;
@@ -212,7 +209,6 @@
                 # Misc
                 "${mainMod}, Q, killactive,"
                 "${mainMod}, F, fullscreen,"
-                "${mainMod}, A, hyprexpo:expo, toggle"
                 "${mainMod}, G, togglegroup,"
                 "${mainMod}, N, changegroupactive, f"
                 "${mainMod} SHIFT, P, changegroupactive, b"

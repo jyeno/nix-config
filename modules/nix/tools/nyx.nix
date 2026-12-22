@@ -1,4 +1,9 @@
-{ inputs, ... }: {
+{ inputs, ... }:
+{
+  # Nix flake for bleeding-edge and unreleased packages (e.g., mesa_git, linux_cachyos)
+  # https://github.com/chaotic-cx/nyx
+  flake-file.inputs.chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+
   flake.modules.nixos.nyx = {
     nix.settings = {
       substituters = [ "https://nyx-cache.chaotic.cx" ];

@@ -1,6 +1,6 @@
 { self, ... }:
 {
-  flake.factory.user = username: isAdmin: {
+  flake.lib.factory.user = username: isAdmin: {
     nixos."${username}" =
       {
         lib,

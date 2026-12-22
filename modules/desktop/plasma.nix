@@ -1,6 +1,23 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
+  # Manage KDE Plasma with Home Manager
+  # https://github.com/nix-community/plasma-manager
+  flake-file.inputs.plasma-manager = {
+    url = "github:nix-community/plasma-manager/trunk";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  flake.modules.homeManager.plasma-manager = {
+    imports = [
+      inputs.plasma-manager.homeModules.plasma-manager
+    ];
+  };
+
   flake.modules.nixos.desktop-plasma = { lib, ... }: {
+    home-manager.sharedModules = [
+      self.modules.homeManager.desktop-plasma
+    ];
+
     # TODO check bug https://github.com/nix-community/stylix/issues/1092
     services.desktopManager.plasma6.enable = true;
 
@@ -21,7 +38,6 @@
       ...
     }:
     let
-      # inherit (config.home) username;
       userBinds = builtins.listToAttrs (
         builtins.map (
           bind:
@@ -47,25 +63,8 @@
     in
     {
       imports = [
-        inputs.self.modules.homeManager.plasma-manager
+        self.modules.homeManager.plasma-manager
       ];
-      # programs.konsole = {
-      #   enable = true; # or maybe not
-      #   defaultProfile = "${username}";
-      #   profiles."${username}".extraConfig = {
-      #     Scrolling = {
-      #       HistorySize = 100000;
-      #       ScrollFullPage = 1;
-      #     };
-      #   };
-      #   extraConfig = {
-      #     KonsoleWindow.RemoveWindowTitleBarAndFrame = true;
-      #     TabBar = {
-      #       NewTabBehavior = "PutNewTabAfterCurrentTab";
-      #       TabBarVisibility = "AlwaysHideTabBar";
-      #     };
-      #   };
-      # };
       programs.plasma = {
         enable = true;
         overrideConfig = true;
@@ -114,10 +113,7 @@
               "org.kde.plasma.systemtray"
               {
                 digitalClock = {
-                  time = {
-                    # showSeconds = "always";
-                    format = "24h";
-                  };
+                  time.format = "24h";
                   calendar = {
                     firstDayOfWeek = "monday";
                     showWeekNumbers = true;
@@ -277,23 +273,10 @@
                 }) layouts variants;
               options = lib.splitString "," config.systemConstants.keyboard.xkb.options;
             };
-          mice = [
-            {
-              acceleration = 0.5;
-              vendorId = "1d57";
-              productId = "fa65";
-              name = "LXDDZ 2.4G 8K HS Receiver ";
-              accelerationProfile = "none";
-              scrollSpeed = 1;
-              naturalScroll = false;
-              enable = true;
-            }
-          ];
         };
 
         configFile = {
           baloofilerc."Basic Settings".Indexing-Enabled = false;
-          # kwinrc.org.kde.kdecoration2.ButtonsOnLeft = "SF";
           PlasmaDiscoverUpdates.Global.RequiredNotificationInterval = -1;
           plasmashellrc."Notification Messages".klipperClearHistoryAskAgain = false;
           ksmserverrc.General = {
@@ -363,57 +346,5 @@
           };
         };
       };
-
-      home.file.".config/kwinoutputconfig.json".text = builtins.toJSON [
-        {
-          data = [
-            {
-              allowSdrSoftwareBrightness = true;
-              autoRotation = "InTabletMode";
-              brightness = 1;
-              colorPowerTradeoff = "PreferEfficiency";
-              colorProfileSource = "sRGB";
-              connectorName = "DP-3";
-              edidHash = "b3e79804fc4869bddefc8ec3849f2628";
-              edidIdentifier = "ICB 13312 0 22 2022 0";
-              highDynamicRange = true;
-              iccProfilePath = "";
-              mode = {
-                height = 1440;
-                refreshRate = 165001;
-                width = 3440;
-              };
-              overscan = 0;
-              rgbRange = "Automatic";
-              scale = 1;
-              sdrBrightness = 250;
-              sdrGamutWideness = 0;
-              transform = "Instant";
-              vrrPolicy = "Automatic";
-              wideColorGamut = true;
-            }
-          ];
-          name = "outputs";
-        }
-        {
-          data = [
-            {
-              lidClosed = false;
-              outputs = [
-                {
-                  enabled = true;
-                  outputIndex = 0;
-                  position = {
-                    x = 0;
-                    y = 0;
-                  };
-                  priority = 0;
-                }
-              ];
-            }
-          ];
-          name = "setups";
-        }
-      ];
     };
 }

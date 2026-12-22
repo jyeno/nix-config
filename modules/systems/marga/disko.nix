@@ -1,9 +1,20 @@
-{ inputs, ... }:
+{ self, ... }:
 {
   flake.modules.nixos.marga =
     { config, ... }:
+    let
+      inherit (config.systemConstants) persistDir;
+      mkBtrfsSubvol = subvol: mountpoint: {
+        mountOptions = [
+          "subvol=${subvol}"
+          "compress=zstd"
+          "noatime"
+        ];
+        inherit mountpoint;
+      };
+    in
     {
-      imports = with inputs.self.modules.nixos; [
+      imports = with self.modules.nixos; [
         disko
       ];
 
@@ -23,8 +34,8 @@
                   format = "vfat";
                   mountpoint = "/boot";
                   mountOptions = [
-                    "fmask=0022"
-                    "dmask=0022"
+                    "fmask=0077"
+                    "dmask=0077"
                     "noatime"
                     "defaults"
                   ];
@@ -36,9 +47,7 @@
                   type = "luks";
                   name = "crypted";
                   extraOpenArgs = [ ];
-                  settings = {
-                    allowDiscards = true;
-                  };
+                  settings.allowDiscards = true;
                   content = {
                     type = "lvm_pv";
                     vg = "Neast";
@@ -48,73 +57,40 @@
             };
           };
         };
-        nodev = {
-          "/" = {
-            fsType = "tmpfs";
-            mountOptions = [
-              "mode=755"
-              "size=2G"
-              "noatime"
-              "defaults"
-            ];
-          };
+        nodev."/" = {
+          fsType = "tmpfs";
+          mountOptions = [
+            "mode=755"
+            "size=2G"
+            "noatime"
+            "defaults"
+          ];
         };
-        lvm_vg = {
-          Neast = {
-            type = "lvm_vg";
-            lvs = {
-              store = {
-                size = "20%FREE";
-                content = {
-                  type = "filesystem";
-                  format = "xfs";
-                  mountpoint = "/nix";
-                  mountOptions = [
-                    "defaults"
-                    "noatime"
-                  ];
-                };
+        lvm_vg.Neast = {
+          type = "lvm_vg";
+          lvs = {
+            store = {
+              size = "20%FREE";
+              content = {
+                type = "filesystem";
+                format = "xfs";
+                mountpoint = "/nix";
+                mountOptions = [
+                  "defaults"
+                  "noatime"
+                ];
               };
-              sys = {
-                size = "20%FREE";
-                content = {
-                  type = "btrfs";
-                  extraArgs = [ "-f" ];
-
-                  subvolumes = {
-                    "${config.systemConstants.persistDir}" = {
-                      mountOptions = [
-                        "subvol=persist"
-                        "compress=zstd"
-                        "noatime"
-                      ];
-                      mountpoint = "${config.systemConstants.persistDir}";
-                    };
-                    "/home" = {
-                      mountOptions = [
-                        "subvol=home"
-                        "compress=zstd"
-                        "noatime"
-                      ];
-                      mountpoint = "${config.systemConstants.persistDir}/home";
-                    };
-                    "/games" = {
-                      mountOptions = [
-                        "subvol=games"
-                        "compress=zstd"
-                        "noatime"
-                      ];
-                      mountpoint = "/home/games";
-                    };
-                    "/build" = {
-                      mountOptions = [
-                        "subvol=build"
-                        "compress=zstd"
-                        "noatime"
-                      ];
-                      mountpoint = "/home/build";
-                    };
-                  };
+            };
+            sys = {
+              size = "20%FREE";
+              content = {
+                type = "btrfs";
+                extraArgs = [ "-f" ];
+                subvolumes = {
+                  "${persistDir}" = mkBtrfsSubvol "persist" persistDir;
+                  "/home" = mkBtrfsSubvol "home" "${persistDir}/home";
+                  "/games" = mkBtrfsSubvol "games" "/home/games";
+                  "/build" = mkBtrfsSubvol "build" "/home/build";
                 };
               };
             };

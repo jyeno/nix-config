@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ self, ... }:
 {
   flake.modules.homeManager.emu-switch =
     {
@@ -7,7 +7,17 @@
       ...
     }:
     {
-      imports = [ inputs.self.modules.homeManager.mutableFiles ];
+      imports = [
+        self.modules.homeManager.mutableFiles
+        (self.lib.mkHomePersistence {
+          # .local/share/eden and .local/share/azahar-emu are persisted & synced by services-syncthing
+          directories = [
+            ".config/Ryujinx"
+            ".config/eden"
+            ".config/azahar-emu"
+          ];
+        })
+      ];
       home.packages = [
         pkgs.ryubing
         pkgs.eden

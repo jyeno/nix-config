@@ -28,7 +28,6 @@
           "ctrl+s>c=new_tab"
           "ctrl+shift+left=previous_tab"
           "ctrl+shift+right=next_tab"
-          "ctrl+shift+right=next_tab"
           #clipboard
           "ctrl+shift+c=copy_to_clipboard"
           "ctrl+shift+v=paste_from_clipboard"

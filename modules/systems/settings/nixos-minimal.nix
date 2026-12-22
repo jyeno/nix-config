@@ -47,19 +47,4 @@
       home.homeDirectory = "/home/${config.home.username}";
       home.stateVersion = "25.05";
     };
-
-  perSystem =
-    {
-      pkgs,
-      system,
-      ...
-    }:
-    {
-      devShells.default = pkgs.mkShell {
-        packages = with pkgs; [
-          nixfmt
-          pre-commit
-        ];
-      };
-    };
 }

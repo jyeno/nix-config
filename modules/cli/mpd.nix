@@ -1,11 +1,17 @@
+{ self, ... }:
 {
   flake.modules.homeManager.cli-mpd =
     {
-      pkgs,
       config,
       ...
     }:
     {
+      imports = [
+        (self.lib.mkHomePersistence {
+          directories = [ "Music" ];
+        })
+      ];
+
       services.mpd = {
         enable = true;
         musicDirectory = "${config.home.homeDirectory}/Music";

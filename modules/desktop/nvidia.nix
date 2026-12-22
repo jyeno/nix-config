@@ -15,10 +15,11 @@
       '';
     in
     {
+      boot.kernelParams = [ "nvidia-drm.fbdev=1" ];
       hardware = {
         graphics = {
           enable = true;
-          enable32Bit = pkgs.system == "x86_64-linux";
+          enable32Bit = pkgs.stdenv.hostPlatform.isx86_64;
         };
         nvidia = {
           modesetting.enable = true;
@@ -40,7 +41,7 @@
       services.xserver.videoDrivers = [ "nvidia" ];
 
       environment.systemPackages = with pkgs; [
-        nvtopPackages.nvidia
+        nvtop
         nvidia-offload
       ];
     };

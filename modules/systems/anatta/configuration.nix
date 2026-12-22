@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ self, ... }:
 {
+  flake.nixosConfigurations = self.lib.mkNixos "aarch64-linux" "anatta";
+
   flake.modules.nixos.anatta =
     {
       lib,
@@ -9,7 +11,7 @@
     }:
     {
       imports =
-        with inputs.self.modules.nixos;
+        with self.modules.nixos;
         [
           system-cli
 
@@ -61,7 +63,6 @@
       networking = {
         hostName = "anatta";
         useDHCP = true;
-        # useDHCP = false;
         interfaces.wlan0.useDHCP = true;
         wireless = {
           enable = true;
@@ -74,18 +75,11 @@
         usePredictableInterfaceNames = false;
       };
 
-      # Timezone
-      time.timeZone = "America/Bahia";
-
-      # Locale
-      i18n.defaultLocale = "en_US.UTF-8";
-
       # Allow sudo for wheel
       security.sudo.wheelNeedsPassword = false;
       # Reduce size
       documentation.enable = false;
 
-      nixpkgs.hostPlatform = "aarch64-linux";
       sdImage.compressImage = false;
     };
 }

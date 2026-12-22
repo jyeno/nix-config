@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ self, ... }:
 {
+  flake.nixosConfigurations = self.lib.mkNixos "x86_64-linux" "marga";
+
   flake.modules.nixos.marga =
     {
       config,
@@ -9,7 +11,7 @@
     }:
     {
       imports =
-        with inputs.self.modules.nixos;
+        with self.modules.nixos;
         [
           system-desktop
           impermanence
@@ -18,11 +20,12 @@
           stylix-jyeno
           nyx
 
-          jyeno
+          jyeno-desktop
 
           services-glance
           services-tlp
           services-tailscale
+          services-syncthing
           services-minidlna
 
           # desktop-nvidia
@@ -50,7 +53,6 @@
         };
         kernelPackages = pkgs.linuxPackages_cachyos;
         kernelModules = [ "kvm-amd" ];
-        kernelParams = [ "nvidia-drm.fbdev=1" ];
         extraModulePackages = [ ];
       };
 
@@ -73,7 +75,6 @@
         useDHCP = false;
         networkmanager.enable = true;
       };
-      nixpkgs.hostPlatform = "x86_64-linux";
       hardware.cpu.amd.updateMicrocode = true;
     };
 }

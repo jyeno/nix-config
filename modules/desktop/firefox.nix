@@ -1,16 +1,42 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
-  # TODO add inputs (maybe add overlay?)
+  # Firefox plugins as nix packages
+  # https://gitlab.com/rycee/nur-expressions?dir=pkgs/firefox-addons
+  flake-file.inputs.firefox-addons = {
+    url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   flake.modules.homeManager.desktop-firefox =
     {
       pkgs,
+      lib,
       config,
       ...
     }:
+    let
+      # Home Manager expects flat dotted preference keys in `profiles.<name>.settings`;
+      # flatten nested attrsets so prefs are not JSON-stringified under top-level keys.
+      flattenPrefs =
+        prefix: attrs:
+        lib.concatMapAttrs (
+          name: value:
+          let
+            key = if prefix == "" then name else "${prefix}.${name}";
+          in
+          if builtins.isAttrs value then flattenPrefs key value else { "${key}" = value; }
+        ) attrs;
+    in
     {
+      imports = [
+        (self.lib.mkHomePersistence {
+          directories = [ ".config/mozilla/firefox" ];
+        })
+      ];
+
       programs.firefox = {
         enable = true;
-        # package = (pkgs.wrapFirefox (pkgs.firefox-unwrapped.override { pipewireSupport = true;}) {});
+        configPath = "${config.xdg.configHome}/mozilla/firefox";
         profiles."${config.home.username}" = {
           bookmarks = { };
           extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
@@ -53,7 +79,7 @@
               };
             };
           };
-          settings = {
+          settings = flattenPrefs "" {
             app = {
               shield.optoutstudies.enabled = false;
               normandy = {
@@ -79,8 +105,10 @@
               };
               formfill.enable = false;
               privatebrowsing.forceMediaMemoryCache = true;
-              sessionstore.interval = 60000;
-              download.start_downloads_in_tmp_dir = true;
+              sessionstore = {
+                interval = 60000;
+                privacy_level = 2;
+              };
               helperApps.deleteTempFileOnExit = true;
               uitour.enabled = false;
               activity-stream = {
@@ -95,13 +123,13 @@
               ping-centre.telemetry = false;
               contentblocking.category = "strict";
               download = {
+                start_downloads_in_tmp_dir = true;
                 animateNotifications = false;
                 always_ask_before_handling_new_types = true;
                 manager.addToRecentDocs = false;
                 open_pdf_attachments_inline = true;
               };
               send_pings = false;
-              sessionstore.privacy_level = 2;
               safebrowsing.downloads.remote.enabled = false;
               pocket.enabled = false;
               xul.error_pages.expert_bad_cert = true;
@@ -176,6 +204,7 @@
             loop.enabled = false;
 
             media = {
+              hardware-video-decoding.enabled = true;
               memory_cache_max_size = 65536;
               cache_readahead_limit = 7200;
               cache_resume_threshold = 3600;
@@ -187,7 +216,6 @@
             };
 
             network = {
-              cookie.cookiehardware-video-decoding.enabled = true;
               IDN_show_punycode = true;
               prefetch-next = false;
               predictor.enabled = false;
@@ -245,7 +273,6 @@
               };
               mixed_content = {
                 block_display_content = true;
-                # upgrade_display_content = true;
                 upgrade_display_content.image = true;
               };
             };

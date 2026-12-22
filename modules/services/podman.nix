@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.modules.nixos.services-podman =
     {
@@ -9,6 +10,12 @@
       dockerEnabled = config.virtualisation.docker.enable;
     in
     {
+      home-manager.sharedModules = [
+        (self.lib.mkHomePersistence {
+          directories = [ (self.lib.privateDir ".local/share/containers") ];
+        })
+      ];
+
       virtualisation = {
         oci-containers.backend = "podman";
         containers = {

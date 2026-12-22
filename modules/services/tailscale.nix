@@ -1,14 +1,15 @@
 {
   flake.modules.nixos.services-tailscale =
-    { lib, pkgs, ... }:
+    { config, lib, ... }:
     {
       services.tailscale = {
         enable = true;
         useRoutingFeatures = lib.mkDefault "client";
         openFirewall = true;
-        # extraUpFlags = [ "--login-server https://tailscale.m7.rs" ];
       };
 
-      environment.systemPackages = [ pkgs.tailscale ];
+      networking.firewall.trustedInterfaces = [
+        config.services.tailscale.interfaceName
+      ];
     };
 }

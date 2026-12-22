@@ -17,7 +17,6 @@
         keyboard = {
           binds =
             let
-              # grimblast = lib.getExe pkgs.grimblast;
               steam = "/run/current-system/sw/bin/steam"; # cant call by getExe as steam is configured on the nixos modules
               telegram = lib.getExe pkgs.materialgram;
               firefox = lib.getExe pkgs.firefox;
@@ -53,10 +52,6 @@
               (mkBind modKey [ "S" ] "${steam}")
               (mkBind modKey [ "T" ] "${telegram}")
               (mkBind modKey [ "E" ] "${defaultApp "text/plain"}")
-              # Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
-              # Brightness control (only works if the system has lightd)
-              # (mkBindEx "" [ "XF86MonBrightnessUp" ] "${light} -A 10" useWhenLocked)
-              # (mkBindEx "" [ "XF86MonBrightnessDown" ] "${light} -U 10" useWhenLocked)
               # Volume
               (mkBindEx "" [
                 "XF86AudioRaiseVolume"
@@ -76,9 +71,6 @@
               (mkBindEx "" [ "XF86AudioNext" ] "${playerctl} next" useWhenLocked)
               (mkBindEx "ALT" [ "XF86AudioNext" ] "${playerctl}d shift" useWhenLocked)
               (mkBindEx "ALT" [ "XF86AudioPrev" ] "${playerctl}d unshift" useWhenLocked)
-              # Screenshotting
-              # (mkBind "" ["Print"] "${grimblast} --notify copy output") #TODO decide which tool to use
-              # (mkBind modKey ["Print"] "${grimblast} --notify copy area")
             ];
           xkb = {
             layout = "us,us,us";

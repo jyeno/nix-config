@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.modules.nixos.gaming-steam =
     {
@@ -5,6 +6,12 @@
       ...
     }:
     {
+      home-manager.sharedModules = [
+        (self.lib.mkHomePersistence {
+          directories = [ ".local/share/Steam" ];
+        })
+      ];
+
       programs.steam = {
         enable = true;
         package = pkgs.steam.override {
@@ -32,8 +39,8 @@
         gamescopeSession.enable = true;
         protontricks.enable = true;
         extraCompatPackages = [
-          pkgs.proton-ge-custom # cachyos packages
-          pkgs.proton-cachyos_x86_64_v3
+          pkgs.proton-ge-bin_edge # cachyos packages
+          pkgs.proton-cachyos-bin_x86_64_v3
         ];
       };
     };

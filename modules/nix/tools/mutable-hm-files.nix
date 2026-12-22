@@ -25,6 +25,8 @@
       ];
     in
     {
+      key = "mutable-hm-files";
+
       options =
         let
           mergeAttrsList = builtins.foldl' (lib.recursiveUpdate) { };

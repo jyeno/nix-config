@@ -6,11 +6,19 @@
       config,
       ...
     }:
+    let
+      wlTarget = config.wayland.systemd.target;
+      pgrep = lib.getExe' pkgs.procps "pgrep";
+      pidof = lib.getExe' pkgs.procps "pidof";
+      hyprlock = lib.getExe pkgs.hyprlock;
+    in
     {
+      systemd.user.services.hypridle.Unit.Requisite = [ wlTarget ];
+
       services.hypridle = {
         # TODO create script to dpms-on off
         enable = true;
-        systemdTarget = "wl-session.target";
+        systemdTarget = wlTarget;
         settings =
           let
             hyprctl = lib.getExe' pkgs.hyprland "hyprctl";
@@ -24,9 +32,9 @@
               compositor="unknown"
               if [[ "$HYPRLAND_INSTANCE_SIGNATURE" != "" ]]; then
                 compositor="hyprland"
-              elif [[ "$NIRI_SOCKET" != "" ]] || pgrep -x niri >/dev/null; then
+              elif [[ "$NIRI_SOCKET" != "" ]] || ${pgrep} -x niri >/dev/null; then
                 compositor="niri"
-              elif pgrep -x river >/dev/null; then
+              elif ${pgrep} -x river >/dev/null; then
                 compositor="river"
               fi
 
@@ -48,9 +56,9 @@
 
               dpms_niri() {
                 if [[ "$state" == "on" ]]; then
-                  ${niri} msg output "DP-3" on
+                  ${niri} msg action power-on-monitors
                 else
-                  ${niri} msg output "DP-3" off
+                  ${niri} msg action power-off-monitors
                 fi
               }
 
@@ -70,10 +78,11 @@
                   ;;
               esac
             '';
-            lock-cmd = "pidof hyprlock || hyprlock";
+            lock-cmd = "${pidof} hyprlock || ${hyprlock}";
           in
           {
             general = {
+              before_sleep_cmd = "loginctl lock-session";
               after_sleep_cmd = "${lib.getExe dpms-on-off} on";
               ignore_dbus_inhibit = false;
               lock_cmd = lock-cmd;
@@ -82,7 +91,7 @@
             listener = [
               {
                 timeout = 600;
-                on-timeout = "hyprlock";
+                on-timeout = hyprlock;
               }
               {
                 timeout = 630;

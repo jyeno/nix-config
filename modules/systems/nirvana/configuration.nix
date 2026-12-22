@@ -1,5 +1,7 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
+  flake.nixosConfigurations = self.lib.mkNixos "aarch64-linux" "nirvana";
+
   flake.modules.nixos.nirvana =
     {
       pkgs,
@@ -8,7 +10,7 @@
     }:
     {
       imports =
-        with inputs.self.modules.nixos;
+        with self.modules.nixos;
         [
           system-cli
 
@@ -16,6 +18,8 @@
 
           services-podman
           services-jellyfin
+          services-tailscale
+          services-syncthing-hub
 
           gaming-xonotic-server
         ]
@@ -45,7 +49,12 @@
       documentation.enable = false;
       security.sudo.wheelNeedsPassword = false;
 
-      # fileSystems."/".neededForBoot = true;
+      services.tailscale = {
+        useRoutingFeatures = "both";
+        # Keep WireGuard UDP inside nirvana's already-open 25500-25600 Oracle VCN range for direct P2P
+        port = 25541;
+      };
+
       fileSystems = {
         "/" = {
           device = "/dev/disk/by-uuid/2ba400bb-3ec6-43a3-9661-0f2e5d109368";
@@ -73,7 +82,5 @@
           };
         })
       ];
-
-      nixpkgs.hostPlatform = "aarch64-linux";
     };
 }

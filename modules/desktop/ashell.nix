@@ -1,16 +1,29 @@
 {
   flake.modules.homeManager.desktop-ashell =
     {
+      config,
       pkgs,
       lib,
       ...
     }:
+    let
+      wlTarget = config.wayland.systemd.target;
+    in
     {
+      systemd.user.services.ashell = {
+        Unit = {
+          Requisite = [ wlTarget ];
+          PartOf = [ wlTarget ];
+          ConditionEnvironment = "WAYLAND_DISPLAY";
+        };
+        Service.RestartSec = 2;
+      };
+
       programs.ashell = {
         enable = true;
         systemd = {
           enable = true;
-          target = "wl-session.target";
+          target = wlTarget;
         };
         settings =
           let
@@ -24,12 +37,10 @@
             textCap = 150;
           in
           {
-            log_level = "error";
+            logging.level = "error";
             outputs = "All";
             position = "Bottom";
-            app_launcher_cmd = fuzzel;
-            clipboard_cmd = clipboard;
-            truncate_title_after_length = textCap;
+            window_title.truncate_title_after_length = textCap;
             modules = {
               left = [
                 "AppLauncher"
@@ -41,7 +52,6 @@
                 "Tray"
                 "SystemInfo"
                 [
-                  "Clock"
                   "Clipboard"
                   "Privacy"
                   "Settings"
@@ -49,17 +59,35 @@
                 "Tempo"
               ];
             };
+            CustomModule = [
+              {
+                name = "AppLauncher";
+                icon = "";
+                command = fuzzel;
+              }
+              {
+                name = "Clipboard";
+                icon = "󰅍";
+                command = clipboard;
+              }
+            ];
             workspaces = {
               visibility_mode = "All";
               enable_workspace_filling = false;
             };
-            system = {
-              cpu_warn_threshold = 60;
-              cpu_alert_threshold = 80;
-              mem_warn_threshold = 70;
-              mem_alert_threshold = 85;
-              temp_warn_threshold = 60;
-              temp_alert_threshold = 80;
+            system_info = {
+              cpu = {
+                warn_threshold = 60;
+                alert_threshold = 80;
+              };
+              memory = {
+                warn_threshold = 70;
+                alert_threshold = 85;
+              };
+              temperature = {
+                warn_threshold = 60;
+                alert_threshold = 80;
+              };
             };
 
             tempo.clock_format = clockFormat;
@@ -69,7 +97,7 @@
               show_bodies = true;
             };
 
-            media_player.max_title_length = textCap;
+            media_player.max_text_length = textCap;
 
             settings = {
               lock_cmd = lockCmd;
@@ -86,7 +114,7 @@
             };
 
             appearance = {
-              style = "Islands";
+              bar.surface = "transparent";
               opacity = 1.0;
             };
           };

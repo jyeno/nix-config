@@ -1,6 +1,7 @@
 {
   flake.modules.nixos.anatta-emustation =
     {
+      lib,
       pkgs,
       ...
     }:
@@ -8,42 +9,48 @@
       services.pipewire = {
         enable = true;
         alsa.enable = true;
-        alsa.support32Bit = true;
+        alsa.support32Bit = pkgs.stdenv.hostPlatform.isx86_64;
         pulse.enable = true;
       };
 
       # 3. Pacotes de Emulação e Jogos
       environment.systemPackages = with pkgs; [
-        # EmulationStation (Frontend Visual)
-        emulationstation
+        # Pegasus Frontend (controller-friendly replacement for EmulationStation)
+        pegasus-frontend
 
         # RetroArch customizado com os Cores instalados declarativamente
-        (retroarch.override {
-          cores = with libretro; [
+        (retroarch.withCores (
+          cores: with cores; [
             snes9x # Super Nintendo
-            fceuimm # NES / Nintendinho
+            fceumm # NES / Nintendinho
             genesis-plus-gx # Mega Drive / Sega Genesis
             mgba # Game Boy Advance
             gambatte # Game Boy / Game Boy Color
             beetle-psx-hw # PlayStation 1
-          ];
-        })
+          ]
+        ))
       ];
 
-      # 4. Inicialização automática direto no EmulationStation (Opcional)
-      # Caso queira que o Pi ligue direto como um console de videogame:
+      # 4. Inicialização automática direto no Pegasus Frontend
       services.xserver = {
         enable = true;
-        desktopManager.runXfg = true; # Permite rodar apps direto sem uma DE pesada (XFCE/Gnome)
-        displayManager.autoLogin = {
-          enable = true;
-          user = "jyeno"; # mude para o nome do seu usuário
-        };
+        desktopManager.xterm.enable = false;
+        windowManager.session = [
+          {
+            name = "pegasus";
+            start = ''
+              exec ${lib.getExe pkgs.pegasus-frontend}
+            '';
+          }
+        ];
       };
 
-      # Executa o EmulationStation assim que o servidor gráfico inicia
-      services.xserver.displayManager.sessionCommands = ''
-        exec ${pkgs.emulationstation}/bin/emulationstation
-      '';
+      services.displayManager = {
+        defaultSession = "none+pegasus";
+        autoLogin = {
+          enable = true;
+          user = "jyeno";
+        };
+      };
     };
 }

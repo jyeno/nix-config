@@ -1,1 +1,4 @@
 .direnv/
+.crush/
+result
+result-*

@@ -1,38 +1,39 @@
+{ self, ... }:
 {
   flake.modules.nixos.cli-tools =
-    let
-      genericPackages =
-        { pkgs, ... }:
-        {
-          environment.systemPackages = with pkgs; [
-            git
-            neovim
-            tmux
-            gnumake
-            curl
-            libnotify
-          ];
-        };
-    in
+    { pkgs, ... }:
     {
-      imports = [
-        genericPackages
+      environment.systemPackages = with pkgs; [
+        git
+        neovim
+        tmux
+        gnumake
+        curl
+        libnotify
       ];
       environment.variables.EDITOR = "nvim";
 
-      programs.mtr.enable = true; # TODO consider removal
+      programs.mtr.enable = true;
 
       programs.gnupg.agent = {
         enable = true;
-        enableSSHSupport = true;
+        enableSSHSupport = false;
       };
 
       console.useXkbConfig = true;
     };
 
   flake.modules.homeManager.cli-tools = {
+    imports = [
+      (self.lib.mkHomePersistence {
+        directories = [
+          ".nixos"
+          (self.lib.privateDir ".local/share/direnv")
+        ];
+      })
+    ];
+
     programs = {
-      # TODO maybe move
       aria2.enable = true;
       bat.enable = true;
       fzf.enable = true;
@@ -43,7 +44,6 @@
         silent = true;
         nix-direnv.enable = true;
       };
-      # nix-ld
     };
   };
 }

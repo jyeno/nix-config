@@ -1,7 +1,14 @@
+{ self, ... }:
 {
   flake.modules.homeManager.cli-pass =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
+      imports = [
+        (self.lib.mkHomePersistence {
+          directories = [ (self.lib.privateDir ".local/share/password-store") ];
+        })
+      ];
+
       programs = {
         browserpass = {
           enable = true;
@@ -12,6 +19,9 @@
         };
         password-store = {
           enable = true;
+          settings = {
+            PASSWORD_STORE_DIR = "${config.xdg.dataHome}/password-store";
+          };
           package = pkgs.pass.withExtensions (exts: [
             exts.pass-otp
             exts.pass-file

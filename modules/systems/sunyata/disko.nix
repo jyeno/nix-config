@@ -1,9 +1,32 @@
-{ inputs, ... }:
+{ self, ... }:
 {
   flake.modules.nixos.sunyata =
     { config, ... }:
+    let
+      mkLuksXfs = size: name: mountpoint: {
+        inherit size;
+        content = {
+          type = "luks";
+          inherit name;
+          extraOpenArgs = [ ];
+          settings.allowDiscards = true;
+          content = {
+            type = "filesystem";
+            format = "xfs";
+            inherit mountpoint;
+            mountOptions = [
+              "defaults"
+              "noatime"
+              "nodiratime"
+              "logbufs=8"
+              "logbsize=256k"
+            ];
+          };
+        };
+      };
+    in
     {
-      imports = with inputs.self.modules.nixos; [
+      imports = with self.modules.nixos; [
         disko
       ];
 
@@ -24,55 +47,15 @@
                     format = "vfat";
                     mountpoint = "/boot";
                     mountOptions = [
-                      "fmask=0022"
-                      "dmask=0022"
+                      "fmask=0077"
+                      "dmask=0077"
                       "noatime"
                       "defaults"
                     ];
                   };
                 };
-                persist = {
-                  size = "100%";
-                  content = {
-                    type = "luks";
-                    name = "cryptPersist";
-                    extraOpenArgs = [ ];
-                    settings.allowDiscards = true;
-                    content = {
-                      type = "filesystem";
-                      format = "xfs";
-                      mountpoint = "${config.systemConstants.persistDir}";
-                      mountOptions = [
-                        "defaults"
-                        "noatime"
-                        "nodiratime"
-                        "logbufs=8"
-                        "logbsize=256k"
-                      ];
-                    };
-                  };
-                };
-                store = {
-                  size = "200G";
-                  content = {
-                    type = "luks";
-                    name = "cryptStore";
-                    extraOpenArgs = [ ];
-                    settings.allowDiscards = true;
-                    content = {
-                      type = "filesystem";
-                      format = "xfs";
-                      mountpoint = "/nix";
-                      mountOptions = [
-                        "defaults"
-                        "noatime"
-                        "nodiratime"
-                        "logbufs=8"
-                        "logbsize=256k"
-                      ];
-                    };
-                  };
-                };
+                persist = mkLuksXfs "100%" "cryptPersist" config.systemConstants.persistDir;
+                store = mkLuksXfs "200G" "cryptStore" "/nix";
               };
             };
           };
@@ -105,16 +88,14 @@
             };
           };
         };
-        nodev = {
-          "/" = {
-            fsType = "tmpfs";
-            mountOptions = [
-              "mode=755"
-              "size=8G"
-              "noatime"
-              "defaults"
-            ];
-          };
+        nodev."/" = {
+          fsType = "tmpfs";
+          mountOptions = [
+            "mode=755"
+            "size=8G"
+            "noatime"
+            "defaults"
+          ];
         };
       };
     };

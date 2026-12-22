@@ -44,7 +44,7 @@
             restart = "<leader>dR";
             runLast = "<leader>d.";
             runToCursor = "<leader>dgk";
-            stepBack = "<leader>dgk";
+            stepBack = "<leader>dgb";
             stepInto = "<leader>dgo";
             stepOver = "<leader>dgj";
             terminate = "<leader>dq";

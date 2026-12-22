@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   flake.modules.nixos.cli-fish = {
     programs.fish = {
@@ -11,10 +12,37 @@
   };
 
   flake.modules.homeManager.cli-fish =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
+      imports = [
+        (self.lib.mkHomePersistence {
+          directories = [ (self.lib.privateDir ".local/share/fish") ];
+        })
+      ];
+
       programs.fish = {
         enable = true;
+        functions.nfu = {
+          description = "Update flake inputs, skipping any input names passed as arguments";
+          body = ''
+            if test (count $argv) -eq 0
+              nix flake update
+              return $status
+            end
+
+            set -l inputs (nix flake metadata --json | ${lib.getExe pkgs.jq} -r '.locks.nodes.root.inputs | keys[] | select(. as $k | $ARGS.positional | index($k) | not)' --args $argv)
+            if test $pipestatus[1] -ne 0 -o $pipestatus[2] -ne 0
+              return 1
+            end
+
+            if test (count $inputs) -eq 0
+              echo "No flake inputs left to update."
+              return 0
+            end
+
+            nix flake update $inputs
+          '';
+        };
         shellAliases = {
           grep = "rg --color=auto";
           cat = "bat --style=plain --paging=never";

@@ -10,8 +10,7 @@
       services.xserver = lib.mkDefault {
         enable = true;
         xkb = {
-          layout = "us";
-          variant = "workman-intl";
+          inherit (config.systemConstants.keyboard.xkb) layout variant options;
         };
       };
       services.displayManager =

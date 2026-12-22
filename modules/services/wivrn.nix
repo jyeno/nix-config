@@ -1,7 +1,14 @@
+{ self, ... }:
 {
   flake.modules.nixos.services-wivrn =
     { pkgs, ... }:
     {
+      home-manager.sharedModules = [
+        (self.lib.mkHomePersistence {
+          directories = [ ".config/wivrn" ];
+        })
+      ];
+
       environment.systemPackages = with pkgs; [
         android-tools
       ];
@@ -9,8 +16,6 @@
         enable = true;
         openFirewall = true;
         highPriority = true;
-        # steam.importOXRRuntimes = lib.mkDefault true; # Sets ‘PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES’ system-wide
-        defaultRuntime = true;
         autoStart = true;
         config = {
           enable = true;

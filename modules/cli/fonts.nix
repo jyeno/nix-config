@@ -26,11 +26,6 @@
           pkgs.jost
           pkgs.liberation_ttf
         ];
-        # defaultFonts = {
-        #   monospace = ["JetBrainsMono Nerd Font"];
-        #   serif = ["Noto Serif" "Source Han Serif"];
-        #   sansSerif = ["Noto Sans" "Source Han Sans"];
-        # };
         fontconfig = {
           antialias = true;
           hinting = {
