@@ -23,10 +23,25 @@
 
     mkHomeManager = system: name: {
       ${name} = inputs.home-manager.lib.homeManagerConfiguration {
-        pkgs = inputs.nixpkgs.legacyPackages.${system};
+        pkgs = import inputs.nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
         modules = [
           inputs.self.modules.homeManager.${name}
-          { nixpkgs.config.allowUnfree = true; }
+        ];
+      };
+    };
+
+    mkNixOnDroid = name: {
+      ${name} = inputs.nix-on-droid.lib.nixOnDroidConfiguration {
+        pkgs = import inputs.nix-on-droid.inputs.nixpkgs {
+          system = "aarch64-linux";
+          config.allowUnfree = true;
+          overlays = [ inputs.nix-on-droid.overlays.default ];
+        };
+        modules = [
+          inputs.self.modules.nixOnDroid.${name}
         ];
       };
     };

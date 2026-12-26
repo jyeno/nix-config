@@ -12,20 +12,27 @@ let
     nirvana = "KVEZMN3-QCC25Y7-O77GIST-4ASJMCH-HUETXEL-KQ43ABC-NFZJL3U-P6ZFVAJ";
     sunyata = "XHIDQLB-E3MQ5OS-NFRODIX-LMIUBVV-OGQLFX7-I76QNXA-AVKZK3Z-VFFZKAX";
     marga = "3GPO7MR-ELXNX4M-5LOQ6D4-V4AXYQ7-JQPGQIT-CNRDFL4-3LHTSIZ-SJ2H6QP";
+    samsara = "TNTULLV-IT7WRI6-IP6UELI-KNFQD7R-B32UY5T-LI2HNUX-UOY4RYA-RWEHPQH";
   };
 
   # Optional: paste nirvana's Tailscale IPv4 (`tailscale ip -4` on nirvana) to
   # prioritize direct Tailscale routing even when local DNS (blocky) doesn't resolve MagicDNS.
   nirvanaTailscaleIp = "";
 
-  # Single source of truth for synced folders across nirvana (hub), sunyata, and marga.
-  # Adding an entry here automatically configures Syncthing on all hosts AND
+  # Single source of truth for synced folders across nirvana (hub), sunyata, marga, and samsara.
+  # Adding an entry here automatically configures Syncthing on matching hosts AND
   # impermanence persistence on ephemeral-root hosts (sunyata/marga).
+  # Set `hosts` to restrict a folder to specific devices (omitting `hosts` shares with all peers).
   syncedDirs = {
     eden = {
       label = "Eden (Switch)";
       homePath = ".local/share/eden";
       serverPath = "sync/eden";
+      hosts = [
+        "nirvana"
+        "sunyata"
+        "marga"
+      ];
       ignorePatterns = [
         "/shader"
         "/cache"
@@ -39,6 +46,11 @@ let
       label = "Azahar (3DS)";
       homePath = ".local/share/azahar-emu";
       serverPath = "sync/azahar";
+      hosts = [
+        "nirvana"
+        "sunyata"
+        "marga"
+      ];
       ignorePatterns = [
         "/shaders"
         "/log"
@@ -54,6 +66,37 @@ let
       ignorePatterns = [
         "*.tmp"
         ".DS_Store"
+      ];
+    };
+    music = {
+      label = "Music";
+      homePath = "music";
+      serverPath = "sync/music";
+      versioning = false;
+      ignorePatterns = [
+        "*.tmp"
+        "*.part"
+        ".DS_Store"
+        "Thumbs.db"
+        "(?d).thumbnails"
+        "(?d).nomedia"
+      ];
+    };
+    games = {
+      label = "Games";
+      homePath = "games";
+      serverPath = "sync/games";
+      versioning = false;
+      hosts = [
+        "nirvana"
+        "sunyata"
+        "marga"
+      ];
+      ignorePatterns = [
+        "*.tmp"
+        "*.part"
+        ".DS_Store"
+        "Thumbs.db"
       ];
     };
   };
@@ -93,15 +136,17 @@ let
             ];
       }) peerIds;
 
+      hostDirs = lib.filterAttrs (_: dir: !(dir ? hosts) || builtins.elem hostName dir.hosts) syncedDirs;
+
       folders = lib.mapAttrs (
         id: dir:
         {
           inherit id;
           inherit (dir) label ignorePatterns;
           path = "${syncHome}/${if isHub then dir.serverPath else dir.homePath}";
-          devices = peerNames;
+          devices = if dir ? hosts then lib.filter (p: builtins.elem p dir.hosts) peerNames else peerNames;
         }
-        // lib.optionalAttrs isHub {
+        // lib.optionalAttrs (isHub && (dir.versioning or true)) {
           # Keep 30 days of staggered file history on the VPS hub to protect saves & configs
           versioning = {
             type = "staggered";
@@ -111,7 +156,7 @@ let
             };
           };
         }
-      ) syncedDirs;
+      ) hostDirs;
 
       folderPaths = lib.mapAttrsToList (_: f: f.path) folders;
     in
@@ -122,7 +167,7 @@ let
             (self.lib.privateDir ".config/syncthing")
             ".local/state/syncthing"
           ]
-          ++ lib.mapAttrsToList (_: dir: dir.homePath) syncedDirs;
+          ++ lib.mapAttrsToList (_: dir: dir.homePath) hostDirs;
         })
       ];
 

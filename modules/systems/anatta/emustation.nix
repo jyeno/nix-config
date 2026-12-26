@@ -6,49 +6,42 @@
       ...
     }:
     {
+      hardware = {
+        graphics.enable = true;
+        xpadneo.enable = true;
+      };
+
+      services.udev.packages = [ pkgs.game-devices-udev-rules ];
+
+      security.rtkit.enable = true;
       services.pipewire = {
         enable = true;
         alsa.enable = true;
         alsa.support32Bit = pkgs.stdenv.hostPlatform.isx86_64;
         pulse.enable = true;
+        wireplumber.enable = true;
       };
 
-      # 3. Pacotes de Emulação e Jogos
+      # Emulation frontend and RetroArch cores tuned for RPi3 (VideoCore IV / GLES2)
       environment.systemPackages = with pkgs; [
-        # Pegasus Frontend (controller-friendly replacement for EmulationStation)
         pegasus-frontend
-
-        # RetroArch customizado com os Cores instalados declarativamente
         (retroarch.withCores (
           cores: with cores; [
-            snes9x # Super Nintendo
-            fceumm # NES / Nintendinho
+            snes9x2010 # Super Nintendo (lighter on RPi3)
+            fceumm # NES
             genesis-plus-gx # Mega Drive / Sega Genesis
             mgba # Game Boy Advance
             gambatte # Game Boy / Game Boy Color
-            beetle-psx-hw # PlayStation 1
+            pcsx-rearmed # PlayStation 1 (ARM/GLES2 friendly)
           ]
         ))
       ];
 
-      # 4. Inicialização automática direto no Pegasus Frontend
-      services.xserver = {
+      # Boot straight into Pegasus under a lightweight Wayland kiosk (no Xorg/LightDM overhead)
+      services.greetd = {
         enable = true;
-        desktopManager.xterm.enable = false;
-        windowManager.session = [
-          {
-            name = "pegasus";
-            start = ''
-              exec ${lib.getExe pkgs.pegasus-frontend}
-            '';
-          }
-        ];
-      };
-
-      services.displayManager = {
-        defaultSession = "none+pegasus";
-        autoLogin = {
-          enable = true;
+        settings.default_session = {
+          command = "${lib.getExe pkgs.cage} -s -- ${lib.getExe pkgs.pegasus-frontend}";
           user = "jyeno";
         };
       };

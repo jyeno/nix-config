@@ -22,7 +22,7 @@
       imports = with inputs.self.modules.homeManager; [
         system-cli
 
-        cli-pass
+        # cli-pass
         cli-players
         cli-mpd
 

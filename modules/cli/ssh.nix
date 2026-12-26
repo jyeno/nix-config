@@ -8,7 +8,9 @@
     }:
     let
       inherit (config.home) username;
-      ed25519Pubkey = builtins.readFile ../../extras/pubkeys/id_${username}.pub;
+      ed25519PubkeyPath = ../../extras/pubkeys/id_${username}.pub;
+      ed25519Pubkey =
+        if builtins.pathExists ed25519PubkeyPath then builtins.readFile ed25519PubkeyPath else "";
       rsaPubkey = "";
     in
     {

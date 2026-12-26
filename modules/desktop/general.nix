@@ -9,8 +9,10 @@
     {
       services.xserver = lib.mkDefault {
         enable = true;
+        # Keep workman-intl as the system xkb layout for console.useXkbConfig and display manager login
         xkb = {
-          inherit (config.systemConstants.keyboard.xkb) layout variant options;
+          layout = "us";
+          variant = "workman-intl";
         };
       };
       services.displayManager =

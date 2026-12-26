@@ -71,14 +71,9 @@
         immutableByDefault = true;
         workspace = {
           clickItemTo = "select";
-          colorScheme = "BreezeDark";
-          lookAndFeel = "org.kde.breezedark.desktop";
+          # colorScheme, lookAndFeel, and cursor are managed by Stylix (stylix.targets.kde + stylix.cursor)
           iconTheme = "breeze-dark";
           theme = "breeze-dark";
-          cursor = {
-            theme = "breeze_cursors";
-            size = 24;
-          };
         };
         panels = [
           {

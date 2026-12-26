@@ -42,7 +42,9 @@
           clock = {
             calendar = {
               format = {
-                today = "<span color='#b4befe'><b><u>{}</u></b></span>";
+                today = "<span color='${
+                  config.lib.stylix.colors.withHashtag.base0D or "#b4befe"
+                }'><b><u>{}</u></b></span>";
               };
             };
             format = " {:%H:%M}";
