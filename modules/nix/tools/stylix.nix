@@ -7,9 +7,9 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.nixos.stylix = {
-    imports = [
-      inputs.stylix.nixosModules.stylix
-    ];
+  flake.modules = {
+    nixos.stylix.imports = [ inputs.stylix.nixosModules.stylix ];
+    homeManager.stylix.imports = [ inputs.stylix.homeModules.stylix ];
+    nixOnDroid.stylix.imports = [ inputs.stylix.nixOnDroidModules.stylix ];
   };
 }

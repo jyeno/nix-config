@@ -54,6 +54,8 @@
         kernelPackages = pkgs.linuxPackages_cachyos;
         kernelModules = [ "kvm-amd" ];
         extraModulePackages = [ ];
+        # allows building aarch64 locally
+        binfmt.emulatedSystems = [ "aarch64-linux" ];
       };
 
       fileSystems = {

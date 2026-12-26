@@ -39,6 +39,7 @@
       url = "github:losnoco/niri?ref=spicy-main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-on-droid.url = "github:nix-community/nix-on-droid/release-24.05";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nvf = {
       url = "github:notashelf/nvf";

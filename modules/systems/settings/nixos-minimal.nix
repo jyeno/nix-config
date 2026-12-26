@@ -42,9 +42,9 @@
   };
 
   flake.modules.homeManager.system-minimal =
-    { config, ... }:
+    { config, lib, ... }:
     {
-      home.homeDirectory = "/home/${config.home.username}";
+      home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
       home.stateVersion = "25.05";
     };
 }

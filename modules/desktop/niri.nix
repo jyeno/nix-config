@@ -254,8 +254,8 @@
             default-column-width.proportion = 0.43;
             focus-ring = {
               width = 4;
-              active-color = "#7fc8ff";
-              inactive-color = "#505050";
+              active-color = config.lib.stylix.colors.withHashtag.base0D or "#7fc8ff";
+              inactive-color = config.lib.stylix.colors.withHashtag.base03 or "#505050";
             };
           };
 

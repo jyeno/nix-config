@@ -1,4 +1,32 @@
-{ self, ... }:
+{ inputs, self, ... }:
+let
+  mkCoreStylix = pkgs: {
+    enable = true;
+    autoEnable = true;
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/da-one-sea.yaml";
+    fonts = {
+      monospace = {
+        package = pkgs.maple-mono.NF;
+        name = "Maple Mono NF";
+      };
+
+      serif = {
+        package = pkgs.source-serif;
+        name = "Source Serif 4";
+      };
+
+      sansSerif = {
+        package = pkgs.inter;
+        name = "Inter";
+      };
+
+      emoji = {
+        package = pkgs.noto-fonts-color-emoji;
+        name = "Noto Color Emoji";
+      };
+    };
+  };
+in
 {
   flake.modules.nixos.stylix-jyeno =
     { config, pkgs, ... }:
@@ -7,84 +35,60 @@
     in
     {
       imports = [ self.modules.nixos.stylix ];
-      stylix = {
-        enable = true;
-        autoEnable = true;
+      stylix = (mkCoreStylix pkgs) // {
         enableReleaseChecks = false;
         image = ./wallpapers/fatty.jpg;
         imageScalingMode = "stretch";
-        base16Scheme = "${pkgs.base16-schemes}/share/themes/da-one-sea.yaml";
+        targets = {
+          gnome.enable = false;
+          gnome-text-editor.enable = false;
+        };
         cursor = {
           name = "Bibata-Modern-Ice";
           package = pkgs.bibata-cursors;
           size = 32;
         };
-        fonts = {
-          monospace = {
-            package = pkgs.iosevka;
-            name = "Iosevka Term";
-          };
-
-          serif = {
-            package = pkgs.iosevka;
-            name = "Iosevka Slab";
-          };
-
-          sansSerif = {
-            package = pkgs.iosevka;
-            name = "Iosevka";
-          };
-
-          emoji = {
-            package = pkgs.noto-fonts-color-emoji;
-            name = "Noto Color Emoji";
-          };
-        };
       };
 
       home-manager.sharedModules = [
         (
-          { config, lib, ... }:
+          { config, ... }:
           {
             stylix.targets = {
               firefox.profileNames = [ config.home.username ];
+              gnome.enable = false;
+              gnome-text-editor.enable = false;
               # Stylix's HM qt target only supports qtct/kvantum, which breaks Plasma 6 QML/plasmashell
               qt.enable = !plasmaEnabled;
               # River is unused; Stylix still references deprecated wayland.windowManager.river.settings
               river.enable = false;
-              # Workaround until Stylix updates vim.statusline.lualine.theme -> setupOpts.options.theme
-              nvf.enable = false;
-            };
-
-            programs.nvf.settings.vim = lib.mkIf config.programs.nvf.enable {
-              theme = {
-                enable = true;
-                name = "base16";
-                base16-colors = {
-                  inherit (config.lib.stylix.colors.withHashtag)
-                    base00
-                    base01
-                    base02
-                    base03
-                    base04
-                    base05
-                    base06
-                    base07
-                    base08
-                    base09
-                    base0A
-                    base0B
-                    base0C
-                    base0D
-                    base0E
-                    base0F
-                    ;
-                };
-              };
-              statusline.lualine.setupOpts.options.theme = "base16";
             };
           }
         )
       ];
     };
+
+  flake.modules.homeManager.stylix-jyeno =
+    { pkgs, ... }:
+    {
+      imports = [ self.modules.homeManager.stylix ];
+      stylix = (mkCoreStylix pkgs) // {
+        enableReleaseChecks = false;
+        targets = {
+          gnome.enable = false;
+          gnome-text-editor.enable = false;
+          river.enable = false;
+        };
+      };
+    };
+
+  flake.modules.nixOnDroid.stylix-jyeno = {
+    imports = [ self.modules.nixOnDroid.stylix ];
+    # Pull scheme + Maple Mono NF from unstable nixpkgs (nix-on-droid 24.05 predates maple-mono.NF)
+    stylix = (mkCoreStylix inputs.nixpkgs.legacyPackages.aarch64-linux) // {
+      # nix-on-droid flakes forbid setting nixpkgs.overlays inside modules
+      overlays.enable = false;
+      homeManagerIntegration.autoImport = false;
+    };
+  };
 }

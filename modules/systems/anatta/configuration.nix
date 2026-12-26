@@ -17,15 +17,48 @@
 
           jyeno
 
-          services-podman
+          iwd
           services-bluetooth
           services-tailscale
 
           zram
+          anatta-emustation
         ]
         ++ [
           (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
         ];
+
+      # Trim heavy editor/dev stack on 1 GB RAM; plain neovim from cli-tools stays available
+      home-manager.users.jyeno.programs.nvf.enable = lib.mkForce false;
+
+      # Tune Nix for 1 GB RAM and SD card longevity
+      nix = {
+        optimise.automatic = lib.mkForce false;
+        settings = {
+          download-buffer-size = lib.mkForce (64 * 1024 * 1024);
+          max-jobs = 1;
+          cores = 2;
+        };
+      };
+
+      # Memory management for 1 GB RAM
+      zramSwap = {
+        memoryPercent = lib.mkForce 150;
+        algorithm = "zstd";
+      };
+      services.earlyoom.enable = true;
+
+      # Keep journal logs in RAM to reduce SD card wear
+      services.journald.settings.Journal = {
+        Storage = "volatile";
+        RuntimeMaxUse = "32M";
+      };
+
+      # Use the Pi's hardware watchdog to auto-recover on hangs
+      systemd.settings.Manager = {
+        RuntimeWatchdogSec = "15s";
+        RebootWatchdogSec = "2m";
+      };
 
       # GPU / framebuffer
       boot.supportedFilesystems.zfs = lib.mkForce false;
@@ -34,44 +67,48 @@
       # populated by sd-image-aarch64)
       boot = {
         initrd.availableKernelModules = [
-          "xhci_pci"
           "usbhid"
           "usb_storage"
         ];
         kernelModules = [ "vc4" ];
+        kernel.sysctl = {
+          "vm.swappiness" = 180;
+          "vm.watermark_boost_factor" = 0;
+          "vm.page-cluster" = 0;
+        };
         # system-cli enables systemd-boot (EFI); the Pi is not EFI, boot via extlinux instead
         loader = {
           systemd-boot.enable = lib.mkForce false;
           efi.canTouchEfiVariables = lib.mkForce false;
-          generic-extlinux-compatible.enable = true;
+          generic-extlinux-compatible = {
+            enable = true;
+            configurationLimit = 5;
+          };
         };
 
-        # Kernel
-        kernelPackages = pkgs.linuxPackages_latest;
+        # LTS kernel for better RPi3 stability and cache hits
+        kernelPackages = pkgs.linuxPackages;
       };
+
+      powerManagement.cpuFreqGovernor = "ondemand";
 
       # Filesystem (adjust if needed)
       fileSystems."/" = {
         device = "/dev/disk/by-label/NIXOS_SD";
         fsType = "ext4";
+        options = [ "noatime" ];
       };
 
       # Enable firmware (important for WiFi, etc.)
       hardware.enableRedistributableFirmware = true;
 
-      # Networking
+      # Networking (iwd manages wlan0; dhcpcd manages wired eth0)
       networking = {
         hostName = "anatta";
-        useDHCP = true;
-        interfaces.wlan0.useDHCP = true;
-        wireless = {
-          enable = true;
-          # TODO move to secrets secretsFile = config.age.secrets.wifi-password.path;
-          networks."SSID" = {
-            psk = "rawPasswordHere";
-          };
-        };
-
+        useDHCP = false;
+        interfaces.eth0.useDHCP = true;
+        # Avoid hitting closed 127.0.0.1 inherited from networking.nix; let DHCP/iwd/Tailscale manage DNS
+        nameservers = lib.mkForce [ ];
         usePredictableInterfaceNames = false;
       };
 

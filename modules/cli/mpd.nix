@@ -1,4 +1,3 @@
-{ self, ... }:
 {
   flake.modules.homeManager.cli-mpd =
     {
@@ -6,17 +5,14 @@
       ...
     }:
     {
-      imports = [
-        (self.lib.mkHomePersistence {
-          directories = [ "Music" ];
-        })
-      ];
+      # ~/music is persisted & synced by services-syncthing
 
       services.mpd = {
         enable = true;
-        musicDirectory = "${config.home.homeDirectory}/Music";
-        playlistDirectory = "${config.home.homeDirectory}/Music/playlists";
+        musicDirectory = "${config.home.homeDirectory}/music";
+        playlistDirectory = "${config.home.homeDirectory}/music/playlists";
         extraConfig = ''
+          auto_update "yes"
           audio_output {
             type "pipewire"
             name "My PipeWire Output"
