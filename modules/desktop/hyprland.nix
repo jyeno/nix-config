@@ -21,7 +21,7 @@
     }:
     let
       mainMod = "SUPER";
-      inherit (config.systemConstants.keyboard) xkb;
+      inherit (config.desktopConstants.keyboard) xkb;
       userBinds = builtins.map (
         bind:
         let
@@ -36,9 +36,13 @@
           key = if bind.keys == [ ] then "" else "${builtins.head keyReversed}";
         in
         "${prefix}${extraKeys}, ${key}, exec, ${bind.cmd}"
-      ) config.systemConstants.keyboard.binds;
+      ) config.desktopConstants.keyboard.binds;
     in
     {
+      imports = [
+        self.modules.homeManager.desktop-constants
+      ];
+
       home.packages = with pkgs; [
         swaybg
         grimblast
@@ -63,8 +67,8 @@
             kb_layout = xkb.layout;
             kb_variant = xkb.variant;
             kb_options = xkb.options;
-            repeat_delay = config.systemConstants.keyboard.repeatDelay;
-            repeat_rate = config.systemConstants.keyboard.repeatRate;
+            repeat_delay = config.desktopConstants.keyboard.repeatDelay;
+            repeat_rate = config.desktopConstants.keyboard.repeatRate;
             follow_mouse = 1;
             touchpad.natural_scroll = false;
             sensitivity = 0; # -1.0 - 1.0, 0 means no modification.

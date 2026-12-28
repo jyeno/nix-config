@@ -16,6 +16,12 @@
         };
         mpv = {
           enable = true;
+          config = {
+            vo = "gpu-next";
+            hwdec = "auto-safe";
+            save-position-on-quit = true;
+            keep-open = true;
+          };
           scripts = with pkgs.mpvScripts; [
             mpris
           ];

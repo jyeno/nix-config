@@ -32,7 +32,6 @@
             treesitter.enable = true;
           };
           startPlugins = with pkgs.vimPlugins; [
-            vim-gitgutter
             vim-vinegar
             nvim-surround
             vim-commentary

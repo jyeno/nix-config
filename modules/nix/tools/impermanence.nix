@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   # Modules to help you handle persistent state on systems with ephemeral root storage
   # https://github.com/nix-community/impermanence
@@ -23,7 +23,7 @@
       }:
       { config, ... }:
       {
-        home = inputs.self.lib.mkIfPersistence config {
+        home = self.lib.mkIfPersistence config {
           persistence."${config.systemConstants.persistDir}" = {
             inherit directories files;
           };

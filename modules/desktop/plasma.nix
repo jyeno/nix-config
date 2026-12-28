@@ -58,12 +58,13 @@
               command = bind.cmd;
             };
           }
-        ) config.systemConstants.keyboard.binds
+        ) config.desktopConstants.keyboard.binds
       );
     in
     {
       imports = [
         self.modules.homeManager.plasma-manager
+        self.modules.homeManager.desktop-constants
       ];
       programs.plasma = {
         enable = true;
@@ -252,7 +253,7 @@
         input = {
           keyboard =
             let
-              inherit (config.systemConstants) keyboard;
+              inherit (config.desktopConstants) keyboard;
             in
             {
               inherit (keyboard) repeatDelay repeatRate;
@@ -266,7 +267,7 @@
                   layout = l;
                   variant = v;
                 }) layouts variants;
-              options = lib.splitString "," config.systemConstants.keyboard.xkb.options;
+              options = lib.splitString "," keyboard.xkb.options;
             };
         };
 

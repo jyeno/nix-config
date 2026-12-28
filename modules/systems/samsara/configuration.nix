@@ -91,6 +91,7 @@ in
       # No systemd user session, D-Bus, or desktop GUI under Nix-on-Droid proot
       systemd.user.startServices = lib.mkForce false;
       services.ssh-agent.enable = lib.mkForce false;
+      services.gpg-agent.pinentry.package = lib.mkForce pkgs.pinentry-curses;
       dconf.enable = lib.mkForce false;
       programs.ssh.settings.nirvana.User = lib.mkForce "jyeno";
 

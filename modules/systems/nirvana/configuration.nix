@@ -36,7 +36,7 @@
           ];
           kernelModules = [ ];
         };
-        kernelPackages = pkgs.linuxPackages_latest;
+        kernelPackages = pkgs.linuxPackages;
         kernelParams = [ "net.ifnames=0" ];
         extraModulePackages = [ ];
         tmp = {

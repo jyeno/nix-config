@@ -1,28 +1,32 @@
-{ inputs, ... }:
+{ self, ... }:
 {
   # expansion of cli system for desktop use
 
-  flake.modules.nixos.system-desktop = {
-    imports = with inputs.self.modules.nixos; [
-      system-cli
-      zram
+  flake.modules.nixos.system-desktop =
+    { lib, ... }:
+    {
+      imports = with self.modules.nixos; [
+        system-cli
+        zram
 
-      services-home-dns
-      services-pipewire
-      services-bluetooth
+        services-home-dns
+        services-pipewire
+        services-bluetooth
 
-      desktop-general
-      desktop-pam
-    ];
-  };
+        desktop-general
+        desktop-pam
+      ];
+
+      services.earlyoom.enable = lib.mkDefault true;
+    };
 
   flake.modules.homeManager.system-desktop =
     { pkgs, ... }:
     {
-      imports = with inputs.self.modules.homeManager; [
+      imports = with self.modules.homeManager; [
         system-cli
 
-        # cli-pass
+        cli-pass
         cli-players
         cli-mpd
 

@@ -1,8 +1,8 @@
-{ inputs, ... }:
+{ self, ... }:
 {
   flake.modules.nixos.nirvana-todo = {
     # TODO check if disko not error out on boot
-    imports = with inputs.self.modules.nixos; [
+    imports = with self.modules.nixos; [
       disko
     ];
 

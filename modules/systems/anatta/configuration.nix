@@ -107,6 +107,8 @@
         hostName = "anatta";
         useDHCP = false;
         interfaces.eth0.useDHCP = true;
+        # Keep LAN SSH reachable on the RPi3 even before Tailscale is authenticated
+        firewall.allowedTCPPorts = [ 22 ];
         # Avoid hitting closed 127.0.0.1 inherited from networking.nix; let DHCP/iwd/Tailscale manage DNS
         nameservers = lib.mkForce [ ];
         usePredictableInterfaceNames = false;

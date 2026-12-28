@@ -55,7 +55,7 @@
       ...
     }:
     let
-      inherit (config.systemConstants.keyboard) xkb repeatDelay repeatRate;
+      inherit (config.desktopConstants.keyboard) xkb repeatDelay repeatRate;
 
       mkActions = lib.mapAttrs (_: action: { "${action}" = { }; });
       mkActionProps = bind: action: props: {
@@ -80,7 +80,7 @@
               _props.allow-when-locked = bind.extras.locked;
             };
           }
-        ) config.systemConstants.keyboard.binds
+        ) config.desktopConstants.keyboard.binds
       );
 
       workspaceBinds = builtins.listToAttrs (
@@ -208,6 +208,10 @@
         };
     in
     {
+      imports = [
+        self.modules.homeManager.desktop-constants
+      ];
+
       wayland.windowManager.niri = {
         enable = true;
         # NixOS programs.niri already provides niri-spicy, its systemd units, and xdg.portal

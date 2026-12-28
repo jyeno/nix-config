@@ -15,11 +15,6 @@
 
       programs.mtr.enable = true;
 
-      programs.gnupg.agent = {
-        enable = true;
-        enableSSHSupport = false;
-      };
-
       console.useXkbConfig = true;
     };
 
@@ -36,9 +31,13 @@
     programs = {
       aria2.enable = true;
       bat.enable = true;
-      fzf.enable = true;
+      fzf = {
+        enable = true;
+        defaultCommand = "fd --type f --hidden --follow --exclude .git";
+        fileWidget.command = "fd --type f --hidden --follow --exclude .git";
+        changeDirWidget.command = "fd --type d --hidden --follow --exclude .git";
+      };
       fd.enable = true;
-      home-manager.enable = true;
       direnv = {
         enable = true;
         silent = true;

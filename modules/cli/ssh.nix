@@ -37,13 +37,13 @@
             AddKeysToAgent = "4h";
             ForwardAgent = false;
             Compression = false;
-            ServerAliveInterval = 0;
+            ServerAliveInterval = 60;
             ServerAliveCountMax = 3;
             HashKnownHosts = false;
             UserKnownHostsFile = "~/.ssh/known_hosts";
-            ControlMaster = "no";
-            ControlPath = "~/.ssh/master-%r@%n:%p";
-            ControlPersist = "no";
+            ControlMaster = "auto";
+            ControlPath = "~/.ssh/cm-%C";
+            ControlPersist = "10m";
           };
           openwrt = {
             HostName = "192.168.1.1";

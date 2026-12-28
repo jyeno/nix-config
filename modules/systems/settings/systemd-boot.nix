@@ -14,7 +14,7 @@
             '';
           };
           extraFiles = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 {
-            "efi/netboot_arm64.efi" = ./netboot_arm64.efi;
+            "efi/netboot_arm64.efi" = ../../../extras/netboot_arm64.efi;
           };
         };
         efi.canTouchEfiVariables = true;

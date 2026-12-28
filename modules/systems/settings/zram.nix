@@ -1,8 +1,11 @@
 {
-  flake.modules.nixos.zram = {
-    zramSwap = {
-      enable = true;
-      memoryPercent = 200;
+  flake.modules.nixos.zram =
+    { lib, ... }:
+    {
+      zramSwap = {
+        enable = true;
+        algorithm = lib.mkDefault "zstd";
+        memoryPercent = lib.mkDefault 100;
+      };
     };
-  };
 }

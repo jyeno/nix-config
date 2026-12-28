@@ -41,6 +41,7 @@
           gaming-steam
           gaming-gamescope
           gaming-lact
+          gaming-dlmod-manager
         ]
         ++ [
           (modulesPath + "/installer/scan/not-detected.nix")

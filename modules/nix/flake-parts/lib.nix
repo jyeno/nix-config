@@ -1,5 +1,6 @@
 {
   inputs,
+  self,
   lib,
   ...
 }:
@@ -15,7 +16,7 @@
     mkNixos = system: name: {
       ${name} = inputs.nixpkgs.lib.nixosSystem {
         modules = [
-          inputs.self.modules.nixos.${name}
+          self.modules.nixos.${name}
           { nixpkgs.hostPlatform = lib.mkDefault system; }
         ];
       };
@@ -28,7 +29,7 @@
           config.allowUnfree = true;
         };
         modules = [
-          inputs.self.modules.homeManager.${name}
+          self.modules.homeManager.${name}
         ];
       };
     };
@@ -41,7 +42,7 @@
           overlays = [ inputs.nix-on-droid.overlays.default ];
         };
         modules = [
-          inputs.self.modules.nixOnDroid.${name}
+          self.modules.nixOnDroid.${name}
         ];
       };
     };

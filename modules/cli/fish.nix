@@ -475,8 +475,8 @@
           down = "aria2c (wl-paste)";
           ports = "${pkgs.lib.getExe pkgs.unixtools.netstat} -tulanp";
           serve = "python -m http.server";
-          nrs = "nixos-rebuild --ask-sudo-password switch --flake . &| ${pkgs.lib.getExe pkgs.nix-output-monitor}";
-          nrt = "nixos-rebuild --ask-sudo-password test --flake . &| ${pkgs.lib.getExe pkgs.nix-output-monitor}";
+          nrs = "nh os switch";
+          nrt = "nh os test";
           npkgs = "nix search nixpkgs";
           ttm = "${pkgs.lib.getExe pkgs.tt} -quotes en";
           q = "exit";
@@ -508,9 +508,13 @@
           }
         ];
         interactiveShellInit = ''
-          function 0x0
-            for file in $argv
-              curl -F file=@$file http://0x0.st
+          function 0v0
+            if count $argv > /dev/null
+              for file in $argv
+                curl -F "file=@$file" https://envs.sh
+              end
+            else
+              curl -F 'file=@-' https://envs.sh
             end
           end
 

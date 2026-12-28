@@ -74,7 +74,7 @@
         ];
         macros =
           let
-            browserpipe = "cat /dev/stdin > /tmp/muttmail.html && xdg-open /tmp/muttmail.html";
+            browserpipe = "f=$(mktemp \${XDG_RUNTIME_DIR:-/tmp}/muttmail-XXXXXX.html) && cat > $f && xdg-open $f";
           in
           [
             {

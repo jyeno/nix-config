@@ -42,7 +42,6 @@
           home.packages = with pkgs; [
             zip
             xz
-            unzip
             p7zip
             strace
             nix-output-monitor
@@ -62,7 +61,7 @@
             with self.modules.homeManager;
             [
               cli-ai
-              # cli-pass
+              cli-pass
               cli-players
               cli-mpd
               cli-concord

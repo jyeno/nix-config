@@ -46,7 +46,6 @@
                   home.packages = with pkgs; [
                     zip
                     xz
-                    unzip
                     unrar
                     p7zip
                     materialgram

@@ -8,6 +8,8 @@
           enableGitIntegration = true;
           enableJujutsuIntegration = true;
           options = {
+            navigate = true;
+            line-numbers = true;
             decorations = {
               commit-decoration-style = "bold yellow box ul";
               file-decoration-style = "none";
@@ -38,6 +40,18 @@
               psh = "push origin";
             };
             core.whitespace = "trailing-space,space-before-tab";
+            diff = {
+              algorithm = "histogram";
+              colorMoved = "default";
+            };
+            merge.conflictStyle = "zdiff3";
+            rerere.enabled = true;
+            fetch.prune = true;
+            push.autoSetupRemote = true;
+            rebase = {
+              autoStash = true;
+              autoSquash = true;
+            };
             url = {
               "https://gitlab.com/" = {
                 insteadOf = "gl:";
