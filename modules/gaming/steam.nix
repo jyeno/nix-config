@@ -17,7 +17,6 @@
         package = pkgs.steam.override {
           extraEnv = {
             MANGOHUD = true;
-            MANGOHUD_CONFIG = "full,core_load=0";
             ENABLE_VKBASALT = false;
             PROTON_USE_NTSYNC = true;
             PROTON_ENABLE_HDR = true;

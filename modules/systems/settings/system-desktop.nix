@@ -17,7 +17,15 @@
         desktop-pam
       ];
 
-      services.earlyoom.enable = lib.mkDefault true;
+      programs.nix-ld.enable = lib.mkDefault true;
+
+      services = {
+        earlyoom.enable = lib.mkDefault true;
+        fstrim.enable = lib.mkDefault true;
+        bpftune.enable = lib.mkDefault true;
+        fwupd.enable = lib.mkDefault true;
+        smartd.enable = lib.mkDefault true;
+      };
     };
 
   flake.modules.homeManager.system-desktop =

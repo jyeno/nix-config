@@ -1,12 +1,10 @@
 { self, lib, ... }:
 let
-  syncUser = "jyeno";
   syncGroup = "users";
-  syncHome = "/home/${syncUser}";
   hubPort = 25580;
 
   # Fill in each host's Device ID after first boot:
-  #   syncthing --config=/home/jyeno/.config/syncthing --data=/home/jyeno/.local/state/syncthing device-id
+  #   syncthing --config=~/.config/syncthing --data=~/.local/state/syncthing device-id
   # Leaving a host empty keeps it safely omitted until you populate it.
   deviceIds = {
     nirvana = "KVEZMN3-QCC25Y7-O77GIST-4ASJMCH-HUETXEL-KQ43ABC-NFZJL3U-P6ZFVAJ";
@@ -14,10 +12,6 @@ let
     marga = "3GPO7MR-ELXNX4M-5LOQ6D4-V4AXYQ7-JQPGQIT-CNRDFL4-3LHTSIZ-SJ2H6QP";
     samsara = "TNTULLV-IT7WRI6-IP6UELI-KNFQD7R-B32UY5T-LI2HNUX-UOY4RYA-RWEHPQH";
   };
-
-  # Optional: paste nirvana's Tailscale IPv4 (`tailscale ip -4` on nirvana) to
-  # prioritize direct Tailscale routing even when local DNS (blocky) doesn't resolve MagicDNS.
-  nirvanaTailscaleIp = "";
 
   # Single source of truth for synced folders across nirvana (hub), sunyata, marga, and samsara.
   # Adding an entry here automatically configures Syncthing on matching hosts AND
@@ -101,23 +95,20 @@ let
     };
   };
 
-  nirvanaAddresses =
-    lib.optionals (nirvanaTailscaleIp != "") [
-      "quic://${nirvanaTailscaleIp}:${toString hubPort}"
-      "tcp://${nirvanaTailscaleIp}:${toString hubPort}"
-    ]
-    ++ [
-      "quic://nirvana:${toString hubPort}"
-      "tcp://nirvana:${toString hubPort}"
-      "quic://nirvana.jyeno.cc:${toString hubPort}"
-      "tcp://nirvana.jyeno.cc:${toString hubPort}"
-      "dynamic"
-    ];
+  nirvanaAddresses = [
+    "quic://nirvana:${toString hubPort}"
+    "tcp://nirvana:${toString hubPort}"
+    "quic://nirvana.jyeno.cc:${toString hubPort}"
+    "tcp://nirvana.jyeno.cc:${toString hubPort}"
+    "dynamic"
+  ];
 
   mkSyncthing =
     isHub:
     { config, ... }:
     let
+      syncUser = config.systemConstants.mainUser;
+      syncHome = "/home/${syncUser}";
       inherit (config.networking) hostName;
 
       peerIds = lib.filterAttrs (name: id: id != "" && name != hostName) deviceIds;

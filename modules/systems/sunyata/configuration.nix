@@ -56,7 +56,6 @@
         enable = true;
         mouse.accelProfile = "flat";
       };
-      services.fwupd.enable = true;
 
       boot = {
         initrd = {

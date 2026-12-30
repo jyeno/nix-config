@@ -1,9 +1,0 @@
-repos:
-  - repo: local
-    hooks:
-      - id: nixfmt
-        name: "nix formatter"
-        entry: nixfmt
-        language: system
-        files: '\.nix$'
-        pass_filenames: true

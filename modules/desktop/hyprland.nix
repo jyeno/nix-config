@@ -56,11 +56,22 @@
         configType = "hyprlang";
         # UWSM manages graphical-session.target and env import; HM's systemd integration conflicts with it
         systemd.enable = false;
-        package = null; # evade portal errors when nixos and home module are being used, TODO
+        # NixOS programs.hyprland already provides the package and xdg.portal
+        package = null;
         portalPackage = null;
         settings = {
           exec-once = [
             "systemctl --user start --no-block wl-session.target"
+          ];
+
+          env = [
+            "QT_WAYLAND_DISABLE_WINDOWDECORATION,1"
+            "QT_QPA_PLATFORM,wayland;xcb"
+            "GDK_BACKEND,wayland"
+            "CLUTTER_BACKEND,wayland"
+            "ECORE_EVAS_ENGINE,wayland_egl"
+            "ELM_ENGINE,wayland_egl"
+            "BEMENU_BACKEND,wayland"
           ];
 
           input = {
@@ -110,7 +121,6 @@
           animations.enabled = false;
 
           windowrule = [
-            # TODO have rules
             "match:class ^(discord|WebCord|vesktop)$, workspace 3"
 
             "match:class ^(rofi)$, pin on"
@@ -119,7 +129,7 @@
 
             # steam in ws2
             "match:title ^(Steam)$, tile on"
-            "match:class ^(steam), float on$"
+            "match:class ^(steam)$, float on"
             "match:class ^(steam)$, workspace 2 silent"
 
             "match:title ^(Volume Control)$, size 700 450"

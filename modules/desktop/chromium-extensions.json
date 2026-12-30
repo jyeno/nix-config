@@ -1,0 +1,52 @@
+{
+  "augmented-steam": {
+    "id": "dnhpnfgdlenaccegplpojghhmaamnnfp",
+    "version": "6.0.2",
+    "hash": "sha256-uNH8O+3dLS0lnqFv5/8ruIP+2yLjiNKEm7ZhGc3ySxI="
+  },
+  "automa": {
+    "id": "infppggnoaenmfagbfknfkancpbljcca",
+    "version": "1.30.02",
+    "hash": "sha256-VAlcp3ZGdfHfb2IylBKnW+M7swlo/CGESX2dKRiLJ5c="
+  },
+  "browser-pass": {
+    "id": "naepdomgkenhinolocfifgehidddafch",
+    "version": "3.13.0",
+    "hash": "sha256-jfE2O5dQ+SiHhy2StXAtAvb8MK6m3drP5295DAemBDU="
+  },
+  "link-map": {
+    "id": "jappgmhllahigjolfpgbjdfhciabdnde",
+    "version": "1.1.7",
+    "hash": "sha256-LMaIXfHrR9UXkY761s/fSjrkDGguY/wDiNDqWqP8lDs="
+  },
+  "noscript": {
+    "id": "doojmbjmlfjjnbmnoijecmcbfeoakpjm",
+    "version": "13.6.38",
+    "hash": "sha256-VQjK4Q6GdzG2UPDoA0uskXNONOKY+bt+OBFajLVqR20="
+  },
+  "tamper-monkey": {
+    "id": "dhdgffkkebhmkfjojejmpbldmpobfkfo",
+    "version": "5.5.1",
+    "hash": "sha256-tRZ5N4F+Y2reukYu2b+bMv8BwoiPeKmvxqpPjmVf6HI="
+  },
+  "ttv-lol-pro": {
+    "id": "bpaoeijjlplfjbagceilcgbkcdjbomjd",
+    "version": "2.6.3",
+    "hash": "sha256-6Y4EIKhawxPNdNRUzuyFdohN3wwf3+IPJaevernxVlE="
+  },
+  "ublock-origin-lite": {
+    "id": "ddkjiahejlhfcafbddmgiahcphecmpfh",
+    "version": "2026.1228.1533",
+    "hash": "sha256-IN++XtcSxB0IlKVZtn/QO9Ga+wBBAPL1lsXS56N7LuA="
+  },
+  "vimium": {
+    "id": "dbepggeogbaibhgnhhndojpepiihcmeb",
+    "version": "2.4.2",
+    "hash": "sha256-MZjCaqcZvkYt6lhQUPvtm4uAYo1X6oihE7q/UzTFUXw="
+  },
+  "youtube-auto-hd-fps": {
+    "id": "fcphghnknhkimeagdglkljinmpbagone",
+    "version": "1.21.2",
+    "hash": "sha256-0mB/FEQ5szIR0rGdWhcqvQS2/5j5ZL9HMJunuyyhad4="
+  }
+}

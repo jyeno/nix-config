@@ -16,13 +16,11 @@
       systemd.user.services.hypridle.Unit.Requisite = [ wlTarget ];
 
       services.hypridle = {
-        # TODO create script to dpms-on off
         enable = true;
         systemdTarget = wlTarget;
         settings =
           let
             hyprctl = lib.getExe' pkgs.hyprland "hyprctl";
-            wlopm = lib.getExe pkgs.wlopm;
             niri = lib.getExe pkgs.niri;
             dpms-on-off = pkgs.writeShellScriptBin "dpms-on-off" ''
               state=$1
@@ -34,8 +32,6 @@
                 compositor="hyprland"
               elif [[ "$NIRI_SOCKET" != "" ]] || ${pgrep} -x niri >/dev/null; then
                 compositor="niri"
-              elif ${pgrep} -x river >/dev/null; then
-                compositor="river"
               fi
 
               dpms_hyprland() {
@@ -43,14 +39,6 @@
                   ${hyprctl} dispatch dpms on
                 else
                   ${hyprctl} dispatch dpms off
-                fi
-              }
-
-              dpms_wlopm() {
-                if [[ "$state" == "on" ]]; then
-                  ${wlopm} --on '*'
-                else
-                  ${wlopm} --off '*'
                 fi
               }
 
@@ -68,9 +56,6 @@
                   ;;
                 niri)
                   dpms_niri
-                  ;;
-                river)
-                  dpms_wlopm
                   ;;
                 *)
                   echo "Unsupported or unknown compositor"

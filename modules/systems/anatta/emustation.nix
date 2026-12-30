@@ -11,15 +11,27 @@
         xpadneo.enable = true;
       };
 
-      services.udev.packages = [ pkgs.game-devices-udev-rules ];
-
       security.rtkit.enable = true;
-      services.pipewire = {
-        enable = true;
-        alsa.enable = true;
-        alsa.support32Bit = pkgs.stdenv.hostPlatform.isx86_64;
-        pulse.enable = true;
-        wireplumber.enable = true;
+
+      services = {
+        udev.packages = [ pkgs.game-devices-udev-rules ];
+
+        pipewire = {
+          enable = true;
+          alsa.enable = true;
+          alsa.support32Bit = pkgs.stdenv.hostPlatform.isx86_64;
+          pulse.enable = true;
+          wireplumber.enable = true;
+        };
+
+        # Boot straight into Pegasus under a lightweight Wayland kiosk (no Xorg/LightDM overhead)
+        greetd = {
+          enable = true;
+          settings.default_session = {
+            command = "${lib.getExe pkgs.cage} -s -- ${lib.getExe pkgs.pegasus-frontend}";
+            user = "jyeno";
+          };
+        };
       };
 
       # Emulation frontend and RetroArch cores tuned for RPi3 (VideoCore IV / GLES2)
@@ -36,14 +48,5 @@
           ]
         ))
       ];
-
-      # Boot straight into Pegasus under a lightweight Wayland kiosk (no Xorg/LightDM overhead)
-      services.greetd = {
-        enable = true;
-        settings.default_session = {
-          command = "${lib.getExe pkgs.cage} -s -- ${lib.getExe pkgs.pegasus-frontend}";
-          user = "jyeno";
-        };
-      };
     };
 }

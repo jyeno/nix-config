@@ -4,7 +4,7 @@
     {
       boot.loader = {
         systemd-boot = {
-          enable = true;
+          enable = lib.mkDefault true;
           configurationLimit = 10;
           netbootxyz.enable = true;
           extraEntries = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 {
@@ -17,7 +17,7 @@
             "efi/netboot_arm64.efi" = ../../../extras/netboot_arm64.efi;
           };
         };
-        efi.canTouchEfiVariables = true;
+        efi.canTouchEfiVariables = lib.mkDefault true;
       };
     };
 }

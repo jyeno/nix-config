@@ -77,6 +77,14 @@
         useDHCP = false;
         networkmanager.enable = true;
       };
-      hardware.cpu.amd.updateMicrocode = true;
+      services.btrfs.autoScrub.enable = true;
+
+      hardware = {
+        cpu.amd.updateMicrocode = true;
+        nvidia.prime = {
+          amdgpuBusId = "PCI:5:0:0";
+          nvidiaBusId = "PCI:1:0:0";
+        };
+      };
     };
 }

@@ -9,6 +9,7 @@
 
       config.systemConstants = {
         persistDir = "/persist";
+        mainUser = "jyeno";
       };
     };
 }

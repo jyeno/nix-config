@@ -160,11 +160,14 @@
             select_on_remove = "prev";
             indicator.width = 0;
             title.format = "{audio}{index}: {current_title}";
+            padding = {
+              bottom = 10;
+              left = 10;
+              right = 10;
+              top = 10;
+            };
           };
         };
-        extraConfig = ''
-          c.tabs.padding = {"bottom": 10, "left": 10, "right": 10, "top": 10}
-        '';
       };
     };
 }

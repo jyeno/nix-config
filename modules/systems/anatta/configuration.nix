@@ -29,13 +29,13 @@
         ];
 
       # Trim heavy editor/dev stack on 1 GB RAM; plain neovim from cli-tools stays available
-      home-manager.users.jyeno.programs.nvf.enable = lib.mkForce false;
+      home-manager.users.jyeno.programs.nvf.enable = false;
 
       # Tune Nix for 1 GB RAM and SD card longevity
       nix = {
-        optimise.automatic = lib.mkForce false;
+        optimise.automatic = false;
         settings = {
-          download-buffer-size = lib.mkForce (64 * 1024 * 1024);
+          download-buffer-size = 64 * 1024 * 1024;
           max-jobs = 1;
           cores = 2;
         };
@@ -43,7 +43,7 @@
 
       # Memory management for 1 GB RAM
       zramSwap = {
-        memoryPercent = lib.mkForce 150;
+        memoryPercent = 150;
         algorithm = "zstd";
       };
       services.earlyoom.enable = true;
@@ -78,8 +78,8 @@
         };
         # system-cli enables systemd-boot (EFI); the Pi is not EFI, boot via extlinux instead
         loader = {
-          systemd-boot.enable = lib.mkForce false;
-          efi.canTouchEfiVariables = lib.mkForce false;
+          systemd-boot.enable = false;
+          efi.canTouchEfiVariables = false;
           generic-extlinux-compatible = {
             enable = true;
             configurationLimit = 5;
@@ -110,7 +110,7 @@
         # Keep LAN SSH reachable on the RPi3 even before Tailscale is authenticated
         firewall.allowedTCPPorts = [ 22 ];
         # Avoid hitting closed 127.0.0.1 inherited from networking.nix; let DHCP/iwd/Tailscale manage DNS
-        nameservers = lib.mkForce [ ];
+        nameservers = [ ];
         usePredictableInterfaceNames = false;
       };
 

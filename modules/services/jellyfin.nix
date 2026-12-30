@@ -1,9 +1,11 @@
 {
-  flake.modules.nixos.services-jellyfin = {
-    services.jellyfin = {
-      enable = true;
-      openFirewall = true;
-      user = "jyeno";
+  flake.modules.nixos.services-jellyfin =
+    { config, ... }:
+    {
+      services.jellyfin = {
+        enable = true;
+        openFirewall = true;
+        user = config.systemConstants.mainUser;
+      };
     };
-  };
 }

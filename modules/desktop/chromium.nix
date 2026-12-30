@@ -1,15 +1,71 @@
 { self, ... }:
+let
+  crxUrl =
+    id:
+    "https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx2,crx3&prodversion=134.0&x=id%3D${id}%26installsource%3Dondemand%26uc";
+in
 {
-  flake.modules.nixos.desktop-chromium =
-    { ... }:
-    {
-      home-manager.sharedModules = [
-        self.modules.homeManager.desktop-chromium
-      ];
+  perSystem =
+    { pkgs, lib, ... }:
+    let
+      updater = pkgs.writers.writePython3Bin "update-chromium-extensions" { } ''
+        import base64
+        import hashlib
+        import io
+        import json
+        import pathlib
+        import sys
+        import urllib.request
+        import zipfile
 
-      environment.etc."/chromium/policies/managed/default.json".text = builtins.toJSON {
+        lock_path = pathlib.Path(
+            sys.argv[1] if len(sys.argv) > 1 else "modules/desktop/chromium-extensions.json"
+        )
+        exts = json.loads(lock_path.read_text())
+
+        for name, info in sorted(exts.items()):
+            ext_id = info["id"]
+            url = (
+                "https://clients2.google.com/service/update2/crx"
+                "?response=redirect&acceptformat=crx2,crx3&prodversion=134.0"
+                f"&x=id%3D{ext_id}%26installsource%3Dondemand%26uc"
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = resp.read()
+            idx = data.find(b"PK\x03\x04")
+            if idx == -1:
+                raise RuntimeError(f"{name} ({ext_id}): empty or non-CRX response")
+            with zipfile.ZipFile(io.BytesIO(data[idx:])) as zf:
+                manifest = json.loads(zf.read("manifest.json").decode("utf-8-sig"))
+                version = manifest["version"]
+            sri = "sha256-" + base64.b64encode(hashlib.sha256(data).digest()).decode()
+            exts[name] = {"id": ext_id, "version": version, "hash": sri}
+            print(f"{name}: {version} ({sri})")
+
+        lock_path.write_text(json.dumps(exts, indent=2, sort_keys=True) + "\n")
+      '';
+    in
+    {
+      apps.update-chromium-extensions = {
+        type = "app";
+        program = lib.getExe updater;
+        meta.description = "Update Chromium CRX versions and SRI hashes in modules/desktop/chromium-extensions.json";
+      };
+    };
+
+  flake.modules.nixos.desktop-chromium = {
+    home-manager.sharedModules = [
+      self.modules.homeManager.desktop-chromium
+    ];
+
+    programs.chromium = {
+      enable = true;
+      homepageLocation = "https://chat.qwenlm.ai";
+      defaultSearchProviderEnabled = true;
+      defaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
+      extraOpts = {
         RestoreOnStartup = 1;
-        HomepageLocation = "https://chat.qwenlm.ai";
         ShowHomeButton = true;
         BookmarkBarEnabled = false;
 
@@ -35,9 +91,7 @@
           "autofill"
         ];
 
-        DefaultSearchProviderEnabled = true;
         DefaultSearchProviderName = "DuckDuckGo";
-        DefaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
 
         SiteSearchSettings = [
           {
@@ -58,9 +112,28 @@
         ];
       };
     };
+  };
 
   flake.modules.homeManager.desktop-chromium =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
+    let
+      extensionsLock = builtins.fromJSON (builtins.readFile ./chromium-extensions.json);
+      fetchCrx =
+        name:
+        {
+          id,
+          version,
+          hash,
+        }:
+        {
+          inherit id version;
+          crxPath = pkgs.fetchurl {
+            name = "${name}-${version}.crx";
+            url = crxUrl id;
+            inherit hash;
+          };
+        };
+    in
     {
       imports = [
         (self.lib.mkHomePersistence {
@@ -77,63 +150,8 @@
           "--enable-zero-copy"
           "--force-dark-mode"
         ];
-        #TODO add script to download and update any plugin listed here
-        extensions = [
-          {
-            # ublock origin
-            id = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
-            crxPath = ../../extras/desktop/chromium_extensions/ublock_origin.crx;
-            version = "1.62.0";
-          }
-          {
-            # browser pass
-            id = "naepdomgkenhinolocfifgehidddafch";
-            crxPath = ../../extras/desktop/chromium_extensions/browser_pass.crx;
-            version = "3.9.0";
-          }
-          {
-            # automa
-            id = "infppggnoaenmfagbfknfkancpbljcca";
-            crxPath = ../../extras/desktop/chromium_extensions/automa.crx;
-            version = "1.29.8";
-          }
-          {
-            # augmented steam
-            id = "dnhpnfgdlenaccegplpojghhmaamnnfp";
-            crxPath = ../../extras/desktop/chromium_extensions/augmented_steam.crx;
-            version = "4.2.1";
-          }
-          {
-            # tamper monkey
-            id = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
-            crxPath = ../../extras/desktop/chromium_extensions/tamper_monkey.crx;
-            version = "5.3.3";
-          }
-          {
-            # ttv lol pro
-            id = "bpaoeijjlplfjbagceilcgbkcdjbomjd";
-            crxPath = ../../extras/desktop/chromium_extensions/ttv_lol_pro.crx;
-            version = "2.4.0";
-          }
-          {
-            # link map
-            id = "jappgmhllahigjolfpgbjdfhciabdnde";
-            crxPath = ../../extras/desktop/chromium_extensions/link_map.crx;
-            version = "1.1.7";
-          }
-          {
-            # vimium
-            id = "dbepggeogbaibhgnhhndojpepiihcmeb";
-            crxPath = ../../extras/desktop/chromium_extensions/vimium.crx;
-            version = "2.2.0";
-          }
-          {
-            # noscript
-            id = "doojmbjmlfjjnbmnoijecmcbfeoakpjm";
-            crxPath = ../../extras/desktop/chromium_extensions/noscript.crx;
-            version = "12.1.1";
-          }
-        ];
+        # Refresh lockfile with: nix run .#update-chromium-extensions
+        extensions = lib.mapAttrsToList fetchCrx extensionsLock;
       };
     };
 }

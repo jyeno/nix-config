@@ -1,14 +1,18 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       devShells.default = pkgs.mkShell {
-        packages = with pkgs; [
-          nixfmt
-          statix
-          deadnix
-          pre-commit
-        ];
+        inherit (config.pre-commit) shellHook;
+        packages =
+          with pkgs;
+          [
+            nixfmt
+            statix
+            deadnix
+            pre-commit
+          ]
+          ++ config.pre-commit.settings.enabledPackages;
       };
     };
 }

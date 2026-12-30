@@ -49,10 +49,16 @@
       documentation.enable = false;
       security.sudo.wheelNeedsPassword = false;
 
-      services.tailscale = {
-        useRoutingFeatures = "both";
-        # Keep WireGuard UDP inside nirvana's already-open 25500-25600 Oracle VCN range for direct P2P
-        port = 25541;
+      services = {
+        tailscale = {
+          useRoutingFeatures = "both";
+          # Keep WireGuard UDP inside nirvana's already-open 25500-25600 Oracle VCN range for direct P2P
+          port = 25541;
+        };
+        fail2ban = {
+          enable = true;
+          bantime-increment.enable = true;
+        };
       };
 
       fileSystems = {
@@ -75,7 +81,7 @@
       };
 
       nixpkgs.overlays = [
-        (final: prev: {
+        (_final: _prev: {
           x86 = import inputs.nixpkgs {
             system = "x86_64-linux";
             config.allowUnfree = true;

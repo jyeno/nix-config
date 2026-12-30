@@ -44,6 +44,7 @@
             augmented-steam
             sidebery
             browserpass
+            youtube-auto-hd-fps
           ];
           search = {
             force = true;

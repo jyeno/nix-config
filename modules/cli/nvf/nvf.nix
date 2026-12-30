@@ -14,11 +14,11 @@
   };
 
   flake.modules.homeManager.cli-nvf =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       imports = [ self.modules.homeManager.nvf ];
       programs.nvf = {
-        enable = true;
+        enable = lib.mkDefault true;
         settings.vim = {
           viAlias = true;
           vimAlias = true;

@@ -11,7 +11,6 @@
       ed25519PubkeyPath = ../../extras/pubkeys/id_${username}.pub;
       ed25519Pubkey =
         if builtins.pathExists ed25519PubkeyPath then builtins.readFile ed25519PubkeyPath else "";
-      rsaPubkey = "";
     in
     {
       imports = [
@@ -23,11 +22,8 @@
       home.file.".ssh/id_ed25519.pub" = lib.mkIf (ed25519Pubkey != "") {
         text = ed25519Pubkey;
       };
-      home.file.".ssh/id_rsa.pub" = lib.mkIf (rsaPubkey != "") {
-        text = rsaPubkey;
-      };
 
-      services.ssh-agent.enable = true;
+      services.ssh-agent.enable = lib.mkDefault true;
 
       programs.ssh = {
         enable = true;
@@ -55,7 +51,7 @@
           };
           nirvana = {
             HostName = "nirvana.jyeno.cc";
-            User = username;
+            User = lib.mkDefault username;
           };
         };
       };

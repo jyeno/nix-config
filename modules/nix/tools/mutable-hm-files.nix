@@ -3,7 +3,6 @@
 {
   flake.modules.homeManager.mutableFiles =
     {
-      pkgs,
       config,
       lib,
       ...
@@ -29,26 +28,23 @@
 
       options =
         let
-          mergeAttrsList = builtins.foldl' (lib.recursiveUpdate) { };
+          mergeAttrsList = builtins.foldl' lib.recursiveUpdate { };
 
           fileAttrsType = lib.types.attrsOf (
-            lib.types.submodule (
-              { config, ... }:
-              {
-                options.mutable = lib.mkOption {
-                  type = lib.types.bool;
-                  default = false;
-                  description = ''
-                    Whether to copy the file without the read-only attribute instead of
-                    symlinking. If you set this to `true`, you must also set `force` to
-                    `true`. Mutable files are not removed when you remove them from your
-                    configuration.
-                    This option is useful for programs that don't have a very good
-                    support for read-only configurations.
-                  '';
-                };
-              }
-            )
+            lib.types.submodule {
+              options.mutable = lib.mkOption {
+                type = lib.types.bool;
+                default = false;
+                description = ''
+                  Whether to copy the file without the read-only attribute instead of
+                  symlinking. If you set this to `true`, you must also set `force` to
+                  `true`. Mutable files are not removed when you remove them from your
+                  configuration.
+                  This option is useful for programs that don't have a very good
+                  support for read-only configurations.
+                '';
+              };
+            }
           );
         in
         mergeAttrsList (
@@ -70,13 +66,26 @@
               && lib.assertMsg file.force "if you specify `mutable` to `true` on a file, you must also set `force` to `true`"
             );
 
-            mutableFiles = filterMutableFiles allFiles;
+            # Deduplicate by target since HM mirrors xdg.configFile/dataFile into home.file
+            mutableFiles = builtins.attrValues (
+              builtins.listToAttrs (
+                map (file: {
+                  name = file.target;
+                  value = file;
+                }) (filterMutableFiles allFiles)
+              )
+            );
 
             toCommand =
               file:
               let
                 source = lib.escapeShellArg file.source;
-                target = lib.escapeShellArg file.target;
+                targetPath =
+                  if lib.hasPrefix "/" file.target then
+                    file.target
+                  else
+                    "${config.home.homeDirectory}/${file.target}";
+                target = lib.escapeShellArg targetPath;
               in
               ''
                 $VERBOSE_ECHO "${source} -> ${target}"
@@ -88,7 +97,7 @@
             ''
             + lib.concatLines (map toCommand mutableFiles);
           in
-          (lib.hm.dag.entryAfter [ "linkGeneration" ] command);
+          lib.hm.dag.entryAfter [ "linkGeneration" ] command;
       };
     };
 }

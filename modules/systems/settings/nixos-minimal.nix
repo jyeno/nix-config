@@ -5,7 +5,7 @@
   };
 
   flake.modules.nixos.system-minimal =
-    { lib, ... }:
+    { config, lib, ... }:
     {
       nixpkgs.config.allowUnfree = true;
       boot.zfs.forceImportRoot = false;
@@ -19,7 +19,7 @@
       };
 
       nix = {
-        optimise.automatic = true;
+        optimise.automatic = lib.mkDefault true;
         settings = {
           warn-dirty = true;
           auto-optimise-store = false;
@@ -28,7 +28,7 @@
             "flakes"
             "pipe-operators"
           ];
-          download-buffer-size = 1024 * 1024 * 1024;
+          download-buffer-size = lib.mkDefault (1024 * 1024 * 1024);
           extra-substituters = [
             "https://nix-community.cachix.org"
           ];
@@ -40,7 +40,7 @@
 
       programs.nh = {
         enable = true;
-        flake = lib.mkDefault "/home/jyeno/.nixos";
+        flake = lib.mkDefault "/home/${config.systemConstants.mainUser}/.nixos";
         clean = {
           enable = lib.mkDefault true;
           dates = lib.mkDefault "weekly";

@@ -70,8 +70,11 @@
         };
         swaync = mkWlServiceUnit;
         wpaperd = mkWlServiceUnit;
+        hyprpolkitagent = mkWlServiceUnit;
       };
 
+      # Safe compositor-agnostic hints; compositor-specific vars (e.g. QT_WAYLAND_DISABLE_WINDOWDECORATION)
+      # live in Niri/Hyprland configs so they don't leak into Plasma sessions
       home.sessionVariables = lib.mkDefault {
         NIXOS_OZONE_WL = "1";
         __GL_GSYNC_ALLOWED = "1";
@@ -81,17 +84,8 @@
         ANKI_WAYLAND = "1";
         DIRENV_LOG_FORMAT = "";
         QT_AUTO_SCREEN_SCALE_FACTOR = "1";
-        QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
         MOZ_ENABLE_WAYLAND = "1";
         MOZ_DBUS_REMOTE = "1";
-        BEMENU_BACKEND = "wayland";
-        ECORE_EVAS_ENGINE = "wayland_egl";
-        ELM_ENGINE = "wayland_egl";
-        XDG_SESSION_TYPE = "wayland";
-        CLUTTER_BACKEND = "wayland";
-        WAYLAND = "1";
-        QT_QPA_PLATFORM = "wayland;xcb";
-        GDK_BACKEND = "wayland";
       };
       services = {
         cliphist.enable = lib.mkDefault true;
@@ -150,7 +144,8 @@
           };
         };
         wpaperd.enable = true;
-        hyprpaper.enable = lib.mkForce false;
+        hyprpolkitagent.enable = true;
+        hyprpaper.enable = false;
       };
 
       programs = {

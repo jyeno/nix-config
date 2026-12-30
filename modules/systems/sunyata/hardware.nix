@@ -23,16 +23,21 @@
 
           config = lib.mkMerge [
             (lib.optionalAttrs (options.wayland.windowManager ? niri) {
-              wayland.windowManager.niri.extraConfig = lib.mkIf config.wayland.windowManager.niri.enable ''
-                output "DP-1" {
-                  hdr
+              wayland.windowManager.niri.settings._children = lib.mkIf config.wayland.windowManager.niri.enable [
+                {
+                  output = {
+                    _args = [ "DP-1" ];
+                    hdr = { };
+                  };
                 }
-              '';
+              ];
             })
             (lib.optionalAttrs (options.wayland.windowManager ? hyprland) {
-              wayland.windowManager.hyprland.extraConfig = lib.mkIf config.wayland.windowManager.hyprland.enable ''
-                monitor = DP-1, 3440x1440@165, 0x0, 1, bitdepth, 10, cm, hdr, sdrbrightness, 1.2, sdrsaturation, 0.98, vrr, 1
-              '';
+              wayland.windowManager.hyprland.settings.monitor =
+                lib.mkIf config.wayland.windowManager.hyprland.enable
+                  [
+                    "DP-1, 3440x1440@165, 0x0, 1, bitdepth, 10, cm, hdr, sdrbrightness, 1.2, sdrsaturation, 0.98, vrr, 1"
+                  ];
             })
             (lib.optionalAttrs (options.programs ? plasma) {
               programs.plasma.input.mice = lib.mkIf config.programs.plasma.enable [

@@ -223,6 +223,16 @@
           screenshot-path = "~/Pictures/screenshot_%Y-%m-%d %H-%M-%S.png";
           prefer-no-csd = { };
 
+          environment = {
+            QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
+            QT_QPA_PLATFORM = "wayland;xcb";
+            GDK_BACKEND = "wayland";
+            CLUTTER_BACKEND = "wayland";
+            ECORE_EVAS_ENGINE = "wayland_egl";
+            ELM_ENGINE = "wayland_egl";
+            BEMENU_BACKEND = "wayland";
+          };
+
           cursor = {
             hide-when-typing = true;
             hide-after-inactive-ms = 1000;

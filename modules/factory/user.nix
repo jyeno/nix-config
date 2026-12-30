@@ -47,10 +47,10 @@
       };
 
     homeManager."${username}" =
-      { pkgs, ... }:
+      { lib, pkgs, ... }:
       {
         home = {
-          username = "${username}";
+          username = lib.mkDefault username;
           packages = with pkgs; [
             unzip
             ripgrep
@@ -65,7 +65,7 @@
           ];
         };
         programs.home-manager.enable = true;
-        systemd.user.startServices = "sd-switch";
+        systemd.user.startServices = lib.mkDefault "sd-switch";
       };
   };
 }
