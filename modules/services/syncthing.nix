@@ -53,6 +53,20 @@ let
         "*.lock"
       ];
     };
+    mhgu-recomp = {
+      label = "MHGU Recomp (Saves)";
+      homePath = ".local/share/MHGURecomp/save";
+      serverPath = "sync/mhgu-recomp";
+      hosts = [
+        "nirvana"
+        "sunyata"
+        "marga"
+      ];
+      ignorePatterns = [
+        "*.tmp"
+        "*.lock"
+      ];
+    };
     web = {
       label = "Web";
       homePath = "web";

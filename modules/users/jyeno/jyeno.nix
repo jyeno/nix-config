@@ -77,6 +77,7 @@
               desktop-easyeffects
               desktop-ghostty
               emu-switch
+              gaming-mhgu-recomp
             ]
             ++ [
               (self.lib.mkHomePersistence {
