@@ -28,8 +28,12 @@
           (modulesPath + "/installer/sd-card/sd-image-aarch64.nix")
         ];
 
-      # Trim heavy editor/dev stack on 1 GB RAM; plain neovim from cli-tools stays available
-      home-manager.users.jyeno.programs.nvf.enable = false;
+      # Trim heavy editor/dev stack and nix-index DB on 1 GB RAM / SD card; plain neovim from cli-tools stays available
+      home-manager.users.jyeno.programs = {
+        nvf.enable = false;
+        nix-index.enable = false;
+        nix-index-database.comma.enable = false;
+      };
 
       # Tune Nix for 1 GB RAM and SD card longevity
       nix = {

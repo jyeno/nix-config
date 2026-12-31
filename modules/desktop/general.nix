@@ -82,11 +82,14 @@
         };
       };
 
-      programs.zathura = lib.mkDefault {
-        enable = true;
-        options = {
-          selection-clipboard = "clipboard";
-          recolor = true;
+      programs = {
+        imv.enable = lib.mkDefault true;
+        zathura = lib.mkDefault {
+          enable = true;
+          options = {
+            selection-clipboard = "clipboard";
+            recolor = true;
+          };
         };
       };
 

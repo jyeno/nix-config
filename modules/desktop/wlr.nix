@@ -148,9 +148,6 @@
         hyprpaper.enable = false;
       };
 
-      programs = {
-        imv.enable = lib.mkDefault true;
-        fuzzel.enable = lib.mkDefault true;
-      };
+      programs.fuzzel.enable = lib.mkDefault true;
     };
 }

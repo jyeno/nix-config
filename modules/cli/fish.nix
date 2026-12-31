@@ -574,10 +574,10 @@
           '';
         };
         nix-index = {
-          enable = true;
-          enableFishIntegration = true;
+          enable = lib.mkDefault true;
+          enableFishIntegration = lib.mkDefault true;
         };
-        nix-index-database.comma.enable = true;
+        nix-index-database.comma.enable = lib.mkDefault true;
 
         starship = {
           enable = true;
