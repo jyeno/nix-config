@@ -5,12 +5,16 @@
     {
       home-manager.sharedModules = [
         (self.lib.mkHomePersistence {
-          directories = [ ".config/wivrn" ];
+          directories = [
+            ".config/wivrn"
+            ".local/state/wivrn"
+          ];
         })
       ];
 
       environment.systemPackages = with pkgs; [
         android-tools
+        wayvr
       ];
       services.wivrn = {
         enable = true;

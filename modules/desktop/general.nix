@@ -20,6 +20,7 @@
           (
             config.services.displayManager.sddm.enable == false
             && config.services.displayManager.gdm.enable == false
+            && config.services.displayManager.plasma-login-manager.enable == false
           )
           {
             lemurs.enable = true;

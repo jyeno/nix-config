@@ -1,0 +1,27 @@
+name: Flake Check
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Check flake evaluation
+        run: nix flake check --no-build --override-input secrets path:./.github/fixtures/secrets
+
+      - name: Run pre-commit and flake-file checks
+        run: >-
+          nix build
+          .#checks.x86_64-linux.pre-commit
+          .#checks.x86_64-linux.check-flake-file
+          --no-link
+          --override-input secrets path:./.github/fixtures/secrets

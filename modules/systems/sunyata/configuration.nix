@@ -28,6 +28,8 @@
           services-glance
           services-tailscale
           services-syncthing
+          services-sunshine
+          services-coolercontrol
           # services-wivrn
 
           desktop-amd

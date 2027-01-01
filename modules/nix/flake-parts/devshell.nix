@@ -12,6 +12,10 @@
             deadnix
             pre-commit
           ]
+          ++ [
+            config.packages.nix-preview
+            config.packages.update-pkgs
+          ]
           ++ config.pre-commit.settings.enabledPackages;
       };
     };

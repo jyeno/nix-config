@@ -19,6 +19,12 @@
 
       programs.nix-ld.enable = lib.mkDefault true;
 
+      # Keep runaway Nix builds inside the daemon's cgroup instead of thrashing the desktop
+      systemd.services.nix-daemon.serviceConfig = {
+        MemoryMax = lib.mkDefault "75%";
+        MemorySwapMax = lib.mkDefault "2G";
+      };
+
       services = {
         earlyoom.enable = lib.mkDefault true;
         fstrim.enable = lib.mkDefault true;

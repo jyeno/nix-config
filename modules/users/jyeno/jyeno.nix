@@ -48,9 +48,15 @@
             zmx
           ];
 
-          programs.git.settings.user = {
-            name = "Jean Lima Andrade";
-            email = "jeno.andrade@gmail.com";
+          programs = {
+            git.settings.user = {
+              name = "Jean Lima Andrade";
+              email = "jeno.andrade@gmail.com";
+            };
+            jujutsu.settings.user = {
+              name = "Jean Lima Andrade";
+              email = "jeno.andrade@gmail.com";
+            };
           };
         };
 

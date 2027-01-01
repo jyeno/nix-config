@@ -46,6 +46,16 @@
         inputs.impermanence.nixosModules.impermanence
       ];
 
+      home-manager.sharedModules = [
+        (self.lib.mkHomePersistence {
+          directories = [ ".cache/nix" ];
+        })
+        {
+          # Age out unpersisted ~/.cache files on tmpfs roots without touching persisted bind mounts
+          systemd.user.tmpfiles.rules = [ "e %h/.cache - - - 7d" ];
+        }
+      ];
+
       environment.persistence."${persistDir}" = {
         hideMounts = true;
         directories = [
@@ -53,6 +63,7 @@
           "/var/log"
           "/var/lib/nixos"
           "/var/lib/systemd/coredump"
+          "/var/lib/AccountsService"
         ]
         ++ lib.optionals config.networking.networkmanager.enable [
           "/etc/NetworkManager/system-connections"
@@ -71,6 +82,7 @@
         ];
         files = [
           "/etc/machine-id"
+          "/etc/adjtime"
         ];
       };
 

@@ -10,6 +10,9 @@
       voltage_offset = -30;
     };
 
+    # Pin Sunshine to the dGPU PCI path so boot order cannot swap renderD128/129 with the iGPU
+    services.sunshine.settings.adapter_name = "/dev/dri/by-path/pci-0000:03:00.0-render";
+
     home-manager.sharedModules = [
       (
         {

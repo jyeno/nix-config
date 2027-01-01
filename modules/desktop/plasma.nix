@@ -14,22 +14,33 @@
       ];
     };
 
-    nixos.desktop-plasma = {
-      home-manager.sharedModules = [
-        self.modules.homeManager.desktop-plasma
-      ];
+    nixos.desktop-plasma =
+      { pkgs, ... }:
+      {
+        home-manager.sharedModules = [
+          self.modules.homeManager.desktop-plasma
+        ];
 
-      # TODO check bug https://github.com/nix-community/stylix/issues/1092
-      services.desktopManager.plasma6.enable = true;
+        # TODO check bug https://github.com/nix-community/stylix/issues/1092
+        services.desktopManager.plasma6.enable = true;
 
-      services.displayManager = {
-        defaultSession = "plasma";
-        sddm = {
-          enable = true;
-          wayland.enable = true;
+        services.displayManager = {
+          defaultSession = "plasma";
+          plasma-login-manager.enable = true;
         };
+
+        environment.plasma6.excludePackages = with pkgs.kdePackages; [
+          elisa
+          khelpcenter
+          kmail
+          kontact
+          konsole
+          korganizer
+          marble
+          oxygen
+          print-manager
+        ];
       };
-    };
 
     homeManager.desktop-plasma =
       {
@@ -224,7 +235,6 @@
           };
 
           shortcuts = {
-            "org.kde.konsole.desktop"."_launch" = "Ctrl+Alt+T";
             ksmserver."Lock Session" = [
               "Screensaver"
               "Meta+Ctrl+Alt+L"

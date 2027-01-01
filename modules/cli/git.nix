@@ -62,8 +62,13 @@
           init.defaultBranch = "master";
         };
       };
-      # test
-      jujutsu.enable = true;
+      jujutsu = {
+        enable = true;
+        settings.ui = {
+          default-command = "status";
+          diff-formatter = ":git";
+        };
+      };
     };
   };
 }
