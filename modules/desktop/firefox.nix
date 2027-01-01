@@ -34,6 +34,18 @@
         })
       ];
 
+      xdg.mimeApps = {
+        enable = lib.mkDefault true;
+        defaultApplications = lib.mapAttrs (_: lib.mkDefault) {
+          "text/html" = "firefox.desktop";
+          "x-scheme-handler/http" = "firefox.desktop";
+          "x-scheme-handler/https" = "firefox.desktop";
+          "x-scheme-handler/about" = "firefox.desktop";
+          "x-scheme-handler/unknown" = "firefox.desktop";
+          "application/xhtml+xml" = "firefox.desktop";
+        };
+      };
+
       programs.firefox = {
         enable = true;
         configPath = "${config.xdg.configHome}/mozilla/firefox";

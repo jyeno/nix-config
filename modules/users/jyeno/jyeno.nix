@@ -66,7 +66,7 @@
               cli-mpd
               cli-concord
               cli-gpg
-              cli-ssh
+              jyeno-ssh
               cli-neomutt
               cli-newsboat
 

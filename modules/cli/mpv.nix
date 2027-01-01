@@ -1,7 +1,19 @@
 {
   flake.modules.homeManager.cli-players =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
+      xdg.mimeApps = {
+        enable = lib.mkDefault true;
+        defaultApplications = lib.mapAttrs (_: lib.mkDefault) {
+          "video/mp4" = "mpv.desktop";
+          "video/x-matroska" = "mpv.desktop";
+          "video/webm" = "mpv.desktop";
+          "audio/mpeg" = "mpv.desktop";
+          "audio/flac" = "mpv.desktop";
+          "audio/ogg" = "mpv.desktop";
+        };
+      };
+
       programs = {
         yt-dlp = {
           enable = true;

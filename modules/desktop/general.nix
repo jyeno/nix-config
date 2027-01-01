@@ -55,15 +55,8 @@
           music = "${config.home.homeDirectory}/music";
         };
         mimeApps = {
-          enable = true;
-          defaultApplications = {
-            "text/html" = "firefox.desktop";
-            "x-scheme-handler/http" = "firefox.desktop";
-            "x-scheme-handler/https" = "firefox.desktop";
-            "x-scheme-handler/about" = "firefox.desktop";
-            "x-scheme-handler/unknown" = "firefox.desktop";
-            "application/xhtml+xml" = "firefox.desktop";
-            "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
+          enable = lib.mkDefault true;
+          defaultApplications = lib.mapAttrs (_: lib.mkDefault) {
             "application/pdf" = "org.pwmt.zathura.desktop";
             "text/plain" = "nvim.desktop";
             "image/png" = "imv.desktop";
@@ -72,12 +65,6 @@
             "image/webp" = "imv.desktop";
             "image/bmp" = "imv.desktop";
             "image/svg+xml" = "imv.desktop";
-            "video/mp4" = "mpv.desktop";
-            "video/x-matroska" = "mpv.desktop";
-            "video/webm" = "mpv.desktop";
-            "audio/mpeg" = "mpv.desktop";
-            "audio/flac" = "mpv.desktop";
-            "audio/ogg" = "mpv.desktop";
           };
         };
       };

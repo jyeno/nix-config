@@ -43,7 +43,7 @@ in
             jyeno
             stylix-jyeno
             cli-ai
-            cli-ssh
+            jyeno-ssh
             cli-gpg
           ];
 
@@ -51,7 +51,6 @@ in
             username = "nix-on-droid";
             homeDirectory = "/data/data/com.termux.nix/files/home";
             packages = [ pkgs.curl ];
-            file.".ssh/id_ed25519.pub".text = builtins.readFile ../../../extras/pubkeys/id_jyeno.pub;
           };
 
           # Pin Fish + plugins to Fish 3.7.0 (matches user.shell and avoids Fish 4 proot hang & autopair errors)
@@ -92,7 +91,6 @@ in
           services.ssh-agent.enable = false;
           services.gpg-agent.pinentry.package = pkgs.pinentry-curses;
           dconf.enable = lib.mkForce false;
-          programs.ssh.settings.nirvana.User = "jyeno";
 
           # Opt into CLI Stylix targets only so GUI targets (eog/kde/gtk/dconf) never leak onto Android
           stylix = {
