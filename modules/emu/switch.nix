@@ -6,6 +6,35 @@
       config,
       ...
     }:
+    let
+      mkSandboxedEmu =
+        {
+          package,
+          appId,
+          extraRw,
+        }:
+        self.lib.mkSandboxedGui pkgs (
+          { sloth, ... }:
+          {
+            app.package = package;
+            flatpak.appId = appId;
+            bubblewrap.bind = {
+              rw = (extraRw sloth) ++ [
+                (sloth.mkdir (sloth.concat' sloth.homeDir "/games"))
+              ];
+              ro = [
+                "/run/udev"
+                "/sys/class/input"
+                "/sys/class/hidraw"
+              ];
+              dev = [
+                "/dev/input"
+                "/dev/bus/usb"
+              ];
+            };
+          }
+        );
+    in
     {
       imports = [
         self.modules.homeManager.mutableFiles
@@ -19,9 +48,29 @@
         })
       ];
       home.packages = [
-        pkgs.ryubing
-        pkgs.eden
-        # pkgs.azahar
+        (mkSandboxedEmu {
+          package = pkgs.ryubing;
+          appId = "app.ryujinx.Ryujinx";
+          extraRw = sloth: [
+            (sloth.mkdir (sloth.concat' sloth.xdgConfigHome "/Ryujinx"))
+          ];
+        })
+        (mkSandboxedEmu {
+          package = pkgs.eden;
+          appId = "dev.eden_emu.eden";
+          extraRw = sloth: [
+            (sloth.mkdir (sloth.concat' sloth.xdgConfigHome "/eden"))
+            (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/eden"))
+          ];
+        })
+        # (mkSandboxedEmu {
+        #   package = pkgs.azahar;
+        #   appId = "org.azahar_emu.Azahar";
+        #   extraRw = sloth: [
+        #     (sloth.mkdir (sloth.concat' sloth.xdgConfigHome "/azahar-emu"))
+        #     (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/azahar-emu"))
+        #   ];
+        # })
       ];
 
       xdg.configFile."Ryujinx/system/Profiles.json" = {

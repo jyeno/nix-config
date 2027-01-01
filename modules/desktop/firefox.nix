@@ -12,9 +12,13 @@
       pkgs,
       lib,
       config,
+      osConfig ? { },
       ...
     }:
     let
+      glanceEnabled = osConfig.services.glance.enable or false;
+      defaultPage = if glanceEnabled then "http://127.0.0.1:8080" else "https://start.duckduckgo.com";
+
       # Home Manager expects flat dotted preference keys in `profiles.<name>.settings`;
       # flatten nested attrsets so prefs are not JSON-stringified under top-level keys.
       flattenPrefs =
@@ -26,6 +30,41 @@
           in
           if builtins.isAttrs value then flattenPrefs key value else { "${key}" = value; }
         ) attrs;
+
+      # Preserve `.override` so Home Manager's `programs.firefox` can apply `configPath`
+      # / `policies` / `pkcs11Modules` to the inner Firefox derivation before sandboxing.
+      mkSandboxedFirefox =
+        firefoxPkg:
+        (self.lib.mkSandboxedGui pkgs (
+          { sloth, ... }:
+          {
+            app.package = firefoxPkg;
+            flatpak = {
+              appId = "org.mozilla.firefox";
+              desktopFile = "firefox.desktop";
+            };
+            dbus.policies = {
+              "org.mpris.MediaPlayer2.firefox.*" = "own";
+              "org.freedesktop.NetworkManager" = "talk";
+            };
+            bubblewrap = {
+              env = {
+                MOZ_ENABLE_WAYLAND = "1";
+                MOZ_DBUS_REMOTE = "1";
+                GTK_USE_PORTAL = "1";
+              };
+              bind.rw = [
+                (sloth.mkdir (sloth.concat' sloth.xdgConfigHome "/mozilla"))
+                (sloth.mkdir sloth.xdgDownloadDir)
+              ];
+            };
+          }
+        ))
+        // {
+          override = lib.mirrorFunctionArgs firefoxPkg.override (
+            args: mkSandboxedFirefox (firefoxPkg.override args)
+          );
+        };
     in
     {
       imports = [
@@ -37,26 +76,35 @@
       xdg.mimeApps = {
         enable = lib.mkDefault true;
         defaultApplications = lib.mapAttrs (_: lib.mkDefault) {
-          "text/html" = "firefox.desktop";
-          "x-scheme-handler/http" = "firefox.desktop";
-          "x-scheme-handler/https" = "firefox.desktop";
-          "x-scheme-handler/about" = "firefox.desktop";
-          "x-scheme-handler/unknown" = "firefox.desktop";
-          "application/xhtml+xml" = "firefox.desktop";
+          "text/html" = "org.mozilla.firefox.desktop";
+          "x-scheme-handler/http" = "org.mozilla.firefox.desktop";
+          "x-scheme-handler/https" = "org.mozilla.firefox.desktop";
+          "x-scheme-handler/about" = "org.mozilla.firefox.desktop";
+          "x-scheme-handler/unknown" = "org.mozilla.firefox.desktop";
+          "application/xhtml+xml" = "org.mozilla.firefox.desktop";
         };
       };
 
       programs.firefox = {
         enable = true;
+        package = mkSandboxedFirefox pkgs.firefox;
         configPath = "${config.xdg.configHome}/mozilla/firefox";
+        policies = {
+          "3rdparty".Extensions."newtaboverride@agenedia.com" = {
+            type = "custom_url";
+            url = defaultPage;
+          };
+        };
         profiles."${config.home.username}" = {
           bookmarks = { };
           extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
             ublock-origin
             augmented-steam
             sidebery
-            browserpass
+            # Disabled while Firefox runs inside NixPak (no active password-store repo)
+            # browserpass
             youtube-auto-hd-fps
+            new-tab-override
           ];
           search = {
             force = true;
@@ -104,7 +152,7 @@
             beacon.enabled = false;
 
             browser = {
-              startup.homepage = "https://start.duckduckgo.com";
+              startup.homepage = defaultPage;
               search = {
                 separatePrivateDefault.ui.enabled = true;
                 suggest.enabled = false;

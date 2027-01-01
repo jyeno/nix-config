@@ -106,7 +106,7 @@
                       "applications:com.mitchellh.ghostty.desktop"
                       "applications:steam.desktop"
                       "applications:io.github.kukuruzka165.materialgram.desktop"
-                      "applications:firefox.desktop"
+                      "applications:org.mozilla.firefox.desktop"
                       "applications:org.qutebrowser.qutebrowser.desktop"
                     ];
                     behavior.showTasks = {

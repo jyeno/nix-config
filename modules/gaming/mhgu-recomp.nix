@@ -166,7 +166,29 @@
     let
       isX86_64 = pkgs.stdenv.hostPlatform.isx86_64;
       syncthingEnabled = osConfig.services.syncthing.enable or false;
-      pkg = self.packages.${pkgs.stdenv.hostPlatform.system}.mhgu-recomp;
+      rawPkg = self.packages.${pkgs.stdenv.hostPlatform.system}.mhgu-recomp;
+      pkg = self.lib.mkSandboxedGui pkgs (
+        { sloth, ... }:
+        {
+          app.package = rawPkg;
+          flatpak.appId = "io.github.morerokk.MHGURecomp";
+          bubblewrap.bind = {
+            rw = [
+              (sloth.mkdir (sloth.concat' sloth.xdgStateHome "/MHGURecomp"))
+              (sloth.mkdir (sloth.concat' sloth.xdgDataHome "/MHGURecomp"))
+              (sloth.mkdir (sloth.concat' sloth.homeDir "/games/MHGURecomp"))
+            ];
+            ro = [
+              "/run/udev"
+              "/sys/class/input"
+              "/sys/class/hidraw"
+            ];
+            dev = [
+              "/dev/input"
+            ];
+          };
+        }
+      );
     in
     {
       imports = [

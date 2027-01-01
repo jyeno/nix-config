@@ -1,0 +1,65 @@
+{
+  "reddit-adblock": {
+    "enabled": true,
+    "hash": "sha256-PTQE6MrXXk83bG2HFDp9CGOUKVm63m84fKZJaxmD/bM=",
+    "path": "reddit_adblock.js",
+    "repo": "afreakk/greasemonkeyscripts",
+    "rev": "84fec20c26d1de29bb0da53fca38d34fbb4c12e8",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/afreakk/greasemonkeyscripts/84fec20c26d1de29bb0da53fca38d34fbb4c12e8/reddit_adblock.js"
+  },
+  "return-youtube-dislike": {
+    "enabled": true,
+    "hash": "sha256-O7urmTd2A/1oy+xfsgnEV25rOpGJHDN8V6yxKyNnva4=",
+    "path": "Extensions/UserScript/Return Youtube Dislike.user.js",
+    "repo": "Anarios/return-youtube-dislike",
+    "rev": "71f3a98244912164f1c166895abded99d2e7317a",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/Anarios/return-youtube-dislike/71f3a98244912164f1c166895abded99d2e7317a/Extensions/UserScript/Return%20Youtube%20Dislike.user.js"
+  },
+  "twitch-adblock": {
+    "enabled": true,
+    "hash": "sha256-wmft9M/GsyHANFlLtYgmVgzoXiEMWbVFyGzdiPulGZA=",
+    "path": "vaft/vaft.user.js",
+    "repo": "ryanbr/TwitchAdSolutions",
+    "rev": "1d1fb240ca90fcd9e07054475623523ae21dd9f8",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/1d1fb240ca90fcd9e07054475623523ae21dd9f8/vaft/vaft.user.js"
+  },
+  "youtube-adblock": {
+    "enabled": true,
+    "hash": "sha256-L1Q4zE0pXm8L1un8dYYplxUGgVh6wIrPRIuf0pwe0u0=",
+    "path": "youtube_adblock.js",
+    "repo": "afreakk/greasemonkeyscripts",
+    "rev": "6b5fd1e108442adeaaf540e309313f4663e7df5b",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/afreakk/greasemonkeyscripts/6b5fd1e108442adeaaf540e309313f4663e7df5b/youtube_adblock.js"
+  },
+  "youtube-auto-hd": {
+    "enabled": true,
+    "file": "youtube_hd.user.js",
+    "gist": "1e6b429b9bb630fceb170f3fa77c57a3",
+    "hash": "sha256-rGgN2PQY4pOXqKg0R6e/kuSnFrGDp3V3yE9b8YzGacU=",
+    "rev": "0f099d36d378957d77f0aede45efb7b5f48a526d",
+    "type": "gist",
+    "url": "https://gist.githubusercontent.com/adisib/1e6b429b9bb630fceb170f3fa77c57a3/raw/f030a075c2ca99b8a0f875bb2490a66dbe822c62/youtube_hd.user.js"
+  },
+  "youtube-shorts-block": {
+    "enabled": false,
+    "hash": "sha256-UPaxjy5xlMN5Nokl3qsHF7iodu3NExryTo/kmXUaa2g=",
+    "path": "youtube_shorts_block.js",
+    "repo": "afreakk/greasemonkeyscripts",
+    "rev": "a45bce7a2fd8423cd51f0aba71cd6f253f4475df",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/afreakk/greasemonkeyscripts/a45bce7a2fd8423cd51f0aba71cd6f253f4475df/youtube_shorts_block.js"
+  },
+  "youtube-sponsorblock": {
+    "enabled": true,
+    "hash": "sha256-bP3I2pWCDji22aWOYmJw8nA7tMUHG8J025utfFHVPpg=",
+    "path": "youtube_sponsorblock.js",
+    "repo": "afreakk/greasemonkeyscripts",
+    "rev": "81b689840459aba7ee73e052826874e31c5ce209",
+    "type": "github",
+    "url": "https://raw.githubusercontent.com/afreakk/greasemonkeyscripts/81b689840459aba7ee73e052826874e31c5ce209/youtube_sponsorblock.js"
+  }
+}

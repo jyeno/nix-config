@@ -76,6 +76,7 @@ To keep impermanence declarations co-located with each app without repeating con
 - `modules/emu/switch.nix` uses the `mutable = true` Home Manager file option from `modules/nix/tools/mutable-hm-files.nix`.
 - `modules/desktop/sound/easyeffects.nix` uses the `dpdfnet-ladspa` package from `modules/desktop/sound/dpdfnet-ladspa.nix`.
 - `modules/desktop/chromium.nix` reads its extension lockfile from `modules/desktop/chromium-extensions.json`.
+- `modules/desktop/qutebrowser.nix` reads its Greasemonkey lockfile from `modules/desktop/qutebrowser-greasemonkey.json`.
 
 ## Common Commands
 
@@ -107,7 +108,7 @@ All custom apps and runnable packages exposed by this flake:
 | Command | Source | What it does |
 | --- | --- | --- |
 | `nix run .#nix-preview` | `modules/nix/flake-parts/tools.nix` | Evaluates NixOS + Home Manager package versions for the current host and diffs them against `/run/current-system` **without building or downloading packages** (run after `nfu` to preview updates; accepts an optional flake path). Also available directly as `nix-preview` inside `nix develop`. |
-| `nix run .#update-pkgs` | `modules/nix/flake-parts/tools.nix` | Checks custom `perSystem.packages` (`mhgu-recomp`, `dpdfnet-ladspa`) against upstream GitHub releases/commits. Pass `-- --apply` (and optional package names, e.g. `nix run .#update-pkgs -- --apply mhgu-recomp`) to fetch the new SRI hash and update `mhgu-recomp.nix` in place (`dpdfnet-ladspa` reports new commits for manual `rev` + `cargoHash` bumps). Also available as `update-pkgs` inside `nix develop`. |
+| `nix run .#update-pkgs` | `modules/nix/flake-parts/tools.nix` | Checks custom `perSystem.packages` (`mhgu-recomp`, `dpdfnet-ladspa`) and Qutebrowser Greasemonkey scripts (`qutebrowser-greasemonkey`) against upstream GitHub releases/commits. Pass `-- --apply` (and optional targets, e.g. `nix run .#update-pkgs -- --apply qutebrowser-greasemonkey`) to fetch new SRI hashes and update files in place (`dpdfnet-ladspa` reports new commits for manual `rev` + `cargoHash` bumps). Also available as `update-pkgs` inside `nix develop`. |
 | `nix run .#update-chromium-extensions` | `modules/desktop/chromium.nix` | Downloads the latest CRX for every extension ID in `modules/desktop/chromium-extensions.json` from the Chrome Web Store and updates their versions and SRI hashes in place (accepts an optional JSON path). |
 | `nix run .#write-flake` | `flake-file` | Regenerates `flake.nix` from all `flake-file.inputs` declarations across `modules/`. Run whenever inputs are added, changed, or removed. |
 | `nix run .#write-inputs` | `flake-file` | Generates an `inputs.nix` expression for debugging `flake-file` input declarations. |
@@ -138,6 +139,7 @@ Running `direnv allow` (or `nix develop`) enters `devShells.default` and automat
 - [ryantm/agenix](https://github.com/ryantm/agenix) — age-encrypted secrets
 - [nix-community/nh](https://github.com/nix-community/nh) — NixOS/HM CLI helper
 - [nix-community/nix-index-database](https://github.com/nix-community/nix-index-database) — prebuilt `nix-index` databases & `comma`
+- [nixpak/nixpak](https://github.com/nixpak/nixpak) — declarative `bubblewrap` + `xdg-dbus-proxy` application sandboxing (`firefox`, `qutebrowser`, `chromium`, `vesktop`, `materialgram`, `ryubing`, `eden`, `azahar`, `mhgu-recomp`, `deadlock-mod-manager`, `lmstudio`, `r2modman`)
 
 ### Desktop, Theming & Editor
 - [nix-community/stylix](https://github.com/nix-community/stylix) — system-wide Base16 theming

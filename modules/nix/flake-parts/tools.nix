@@ -124,20 +124,23 @@
         import base64
         import hashlib
         import json
+        import os
         import pathlib
         import re
         import sys
+        import urllib.parse
         import urllib.request
 
 
         def fetch_json(url):
-            req = urllib.request.Request(
-                url,
-                headers={
-                    "User-Agent": "nixos-update-pkgs",
-                    "Accept": "application/vnd.github+json",
-                },
-            )
+            headers = {
+                "User-Agent": "nixos-update-pkgs",
+                "Accept": "application/vnd.github+json",
+            }
+            token = os.environ.get("GITHUB_TOKEN")
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode())
 
@@ -198,17 +201,67 @@
                 )
 
 
+        def check_greasemonkey(apply):
+            path = pathlib.Path("modules/desktop/qutebrowser-greasemonkey.json")
+            scripts = json.loads(path.read_text())
+            changed = False
+            for name, info in sorted(scripts.items()):
+                cur = info["rev"]
+                if info["type"] == "github":
+                    repo = info["repo"]
+                    qpath = urllib.parse.quote(info["path"])
+                    api = f"https://api.github.com/repos/{repo}/commits"
+                    commits = fetch_json(f"{api}?path={qpath}&per_page=1")
+                    latest = commits[0]["sha"]
+                    raw = "https://raw.githubusercontent.com"
+                    url = f"{raw}/{repo}/{latest}/{qpath}"
+                elif info["type"] == "gist":
+                    gist = info["gist"]
+                    data = fetch_json(f"https://api.github.com/gists/{gist}")
+                    latest = data["history"][0]["version"]
+                    url = data["files"][info["file"]]["raw_url"]
+                else:
+                    print(f"greasemonkey/{name}: unknown type {info['type']}")
+                    continue
+
+                if cur == latest:
+                    print(f"greasemonkey/{name}: up to date ({cur[:8]})")
+                    continue
+
+                print(f"greasemonkey/{name}: {cur[:8]} -> {latest[:8]}")
+                if apply:
+                    sri = fetch_sri(url)
+                    info["rev"] = latest
+                    info["url"] = url
+                    info["hash"] = sri
+                    changed = True
+                    print(f"  updated ({latest[:8]}, {sri})")
+
+            if changed:
+                out = json.dumps(scripts, indent=2, sort_keys=True) + "\n"
+                path.write_text(out)
+                print(f"Wrote {path}")
+
+
+        all_targets = {
+            "mhgu-recomp",
+            "dpdfnet-ladspa",
+            "qutebrowser-greasemonkey",
+        }
         apply = "--apply" in sys.argv or "-a" in sys.argv
         args = [a for a in sys.argv[1:] if a not in ("--apply", "-a")]
         if "-h" in args or "--help" in args:
-            print("Usage: update-pkgs [--apply] [mhgu-recomp|dpdfnet-ladspa]")
+            names = "|".join(sorted(all_targets))
+            print(f"Usage: update-pkgs [--apply] [{names}]")
             sys.exit(0)
 
-        targets = set(args) if args else {"mhgu-recomp", "dpdfnet-ladspa"}
+        targets = set(args) if args else all_targets
         if "mhgu-recomp" in targets:
             check_mhgu(apply)
         if "dpdfnet-ladspa" in targets:
             check_dpdfnet()
+        if "qutebrowser-greasemonkey" in targets:
+            check_greasemonkey(apply)
       '';
     in
     {
