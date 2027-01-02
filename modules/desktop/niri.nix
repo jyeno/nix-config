@@ -275,6 +275,11 @@
 
           hotkey-overlay.skip-at-startup = { };
 
+          debug = {
+            vulkan-renderer = { };
+            enable-overlay-planes = { };
+          };
+
           _children = [
             {
               window-rule._children = [

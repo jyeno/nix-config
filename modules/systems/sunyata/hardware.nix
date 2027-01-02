@@ -30,7 +30,11 @@
                 {
                   output = {
                     _args = [ "DP-1" ];
-                    hdr = { };
+                    hdr = {
+                      _props.mode = "on";
+                      reference-luminance = 250;
+                    };
+                    variable-refresh-rate = { };
                   };
                 }
               ];

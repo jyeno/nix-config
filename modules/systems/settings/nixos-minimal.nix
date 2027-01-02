@@ -5,9 +5,26 @@
   };
 
   flake.modules.nixos.system-minimal =
-    { config, lib, ... }:
     {
-      nixpkgs.config.allowUnfree = true;
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      nixpkgs = {
+        config.allowUnfree = true;
+        overlays = [
+          (_final: prev: {
+            inherit (prev.lixPackageSets.stable)
+              nixpkgs-review
+              nix-eval-jobs
+              nix-fast-build
+              colmena
+              ;
+          })
+        ];
+      };
       boot.zfs.forceImportRoot = false;
       system.stateVersion = "25.05";
 
@@ -19,6 +36,7 @@
       };
 
       nix = {
+        package = lib.mkDefault pkgs.lixPackageSets.stable.lix;
         optimise.automatic = lib.mkDefault true;
         settings = {
           warn-dirty = true;
@@ -26,9 +44,8 @@
           experimental-features = [
             "nix-command"
             "flakes"
-            "pipe-operators"
+            "pipe-operator"
           ];
-          download-buffer-size = lib.mkDefault (1024 * 1024 * 1024);
           extra-substituters = [
             "https://nix-community.cachix.org"
           ];
